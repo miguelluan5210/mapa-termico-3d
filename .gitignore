@@ -1,0 +1,15 @@
+# arquivos originais da Power Platform nunca entram no repo (têm conexões e dados reais)
+*.pbix
+*.pbit
+*.msapp
+*.zip
+*.pbids
+
+# ambiente local
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+.tmp/

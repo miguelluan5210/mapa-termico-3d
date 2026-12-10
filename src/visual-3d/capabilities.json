@@ -1,0 +1,431 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Forno",
+            "name": "forno",
+            "kind": "Grouping"
+        },
+        {
+            "displayName": "Layout da planta (JSON)",
+            "name": "layout",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Sala",
+            "name": "sala",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Temperatura máx. (°C)",
+            "name": "valor",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Zona e data da máxima",
+            "name": "zona",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Medições ≥ limite",
+            "name": "recorrencia",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Tendência (Δ °C)",
+            "name": "tendencia",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Vazamentos no período",
+            "name": "vazamentos",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Último vazamento",
+            "name": "ultVaz",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Vazamentos hoje",
+            "name": "vazHoje",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Status de vazamento",
+            "name": "statusVaz",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Vazamentos desde partida/anel",
+            "name": "vazPartida",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Situação (ligado/desligado)",
+            "name": "situacao",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Zonas da carcaça (texto)",
+            "name": "zonas",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Posição X (sem layout)",
+            "name": "posX",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Posição Y (sem layout)",
+            "name": "posY",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Tipo do forno (sem layout)",
+            "name": "tipo",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Dicas de ferramenta",
+            "name": "tooltips",
+            "kind": "Measure"
+        }
+    ],
+    "objects": {
+        "faixas": {
+            "properties": {
+                "limiteAlerta": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "limiteCritico": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "incluirLimite": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "corNormal": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "corAlerta": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "corCritico": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "corSemDado": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "analise": {
+            "properties": {
+                "modoInicial": {
+                    "type": {
+                        "enumeration": []
+                    }
+                },
+                "raio": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "minAgrupamento": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "tendNeutra": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "tendForte": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "pins": {
+                    "type": {
+                        "numeric": true
+                    }
+                }
+            }
+        },
+        "exibicao": {
+            "properties": {
+                "vistaInicial": {
+                    "type": {
+                        "enumeration": []
+                    }
+                },
+                "terreno": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "floresta": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "minimapa": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "faixa": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "painel": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "raioXTodos": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "nitidez": {
+                    "type": {
+                        "enumeration": []
+                    }
+                }
+            }
+        },
+        "forno": {
+            "properties": {
+                "usarMetros": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "comprimento": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "largura": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "corSilo": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "dataViewMappings": [
+        {
+            "conditions": [
+                {
+                    "forno": {
+                        "max": 1
+                    },
+                    "layout": {
+                        "max": 1
+                    },
+                    "sala": {
+                        "max": 1
+                    },
+                    "valor": {
+                        "max": 1
+                    },
+                    "zona": {
+                        "max": 1
+                    },
+                    "recorrencia": {
+                        "max": 1
+                    },
+                    "tendencia": {
+                        "max": 1
+                    },
+                    "vazamentos": {
+                        "max": 1
+                    },
+                    "ultVaz": {
+                        "max": 1
+                    },
+                    "statusVaz": {
+                        "max": 1
+                    },
+                    "vazPartida": {
+                        "max": 1
+                    },
+                    "situacao": {
+                        "max": 1
+                    },
+                    "zonas": {
+                        "max": 1
+                    },
+                    "posX": {
+                        "max": 1
+                    },
+                    "posY": {
+                        "max": 1
+                    },
+                    "tipo": {
+                        "max": 1
+                    },
+                    "vazHoje": {
+                        "max": 1
+                    }
+                }
+            ],
+            "categorical": {
+                "categories": {
+                    "for": {
+                        "in": "forno"
+                    },
+                    "dataReductionAlgorithm": {
+                        "top": {
+                            "count": 30000
+                        }
+                    }
+                },
+                "values": {
+                    "select": [
+                        {
+                            "bind": {
+                                "to": "layout"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "sala"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "valor"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "zona"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "recorrencia"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "tendencia"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "vazamentos"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "ultVaz"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "vazHoje"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "statusVaz"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "vazPartida"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "situacao"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "zonas"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "posX"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "posY"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "tipo"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "tooltips"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "supportsHighlight": true,
+    "supportsMultiVisualSelection": true,
+    "tooltips": {
+        "supportedTypes": {
+            "default": true,
+            "canvas": true
+        },
+        "roles": [
+            "tooltips"
+        ]
+    },
+    "supportsLandingPage": true,
+    "supportsEmptyDataView": true,
+    "privileges": []
+}

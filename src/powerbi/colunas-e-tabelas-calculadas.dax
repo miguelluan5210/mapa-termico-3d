@@ -1,0 +1,81 @@
+// TemperaturaCarcaca[Nome_Forno]
+"Forno " & FORMAT([Forno], "0")
+
+// TemperaturaCarcaca[Data_Medicao]
+IF ( ISBLANK ( [Dt_Medicao] ), BLANK (), DATE ( YEAR ( [Dt_Medicao] ), MONTH ( [Dt_Medicao] ), DAY ( [Dt_Medicao] ) ) )
+
+// TemperaturaCarcaca[Classificacao_Ordem]
+SWITCH (
+    TRUE (),
+    [Temperatura] = -1, 4,
+    ISBLANK ( [Temp_Grafico] ), 5,
+    [Temp_Grafico] >= 300, 1,
+    [Temp_Grafico] >= 250, 2,
+    3
+)
+
+// TemperaturaCarcaca[Classificação]
+SWITCH (
+    [Classificacao_Ordem],
+    1, "≥ 300 °C",
+    2, "≥ 250 °C",
+    3, "< 250 °C",
+    4, "SUJO (-1)",
+    "Sem valor"
+)
+
+// TemperaturaCarcaca[Faixa_Temp_10C]
+IF ( ISBLANK ( [Temp_Grafico] ), BLANK (), INT ( [Temp_Grafico] / 10 ) * 10 )
+
+// Tabela calculada Mapa_Salas
+-- Layout APROXIMADO dos galpoes (fotos aereas + croqui). Ajuste aqui que o mapa redesenha.
+-- Coordenadas em metros, origem no vertice do V. Angulo em graus: 0 = eixo X+, 90 = eixo Y+ (anti-horario).
+-- Comprimento_m = 0: calcula pelo numero de fornos (2 fileiras, passo, margens).
+-- Numeracao C (usada na planta): por centena, 2 fileiras lado a lado. Fileira 1 = Forno_Ini.., fileira 2 = Forno_Ini+100..Forno_Fim
+--   (ex.: S06 A = 1101..1117 e 1201..1217, o 1101 fica do lado do 1201). U: fileira 1 vai e a 2 volta. Z: as duas sobem.
+-- Fornos_por_Bloco / Passagem_m: passagem transversal (vao) a cada N fornos, alinhada nas 2 fileiras. 0 = sem passagem.
+-- Cota_m: altura do chao do predio (ex.: predio de contexto em cima do morro). Salas com fornos = 0.
+-- Tipo 'Contexto' = predio so de referencia (sem fornos). 'Contexto baixo' = idem, desenhado mais baixo.
+DATATABLE (
+    "Ordem", INTEGER,
+    "Sala", STRING,
+    "Predio", STRING,
+    "Tipo", STRING,
+    "Forno_Ini", INTEGER,
+    "Forno_Fim", INTEGER,
+    "Inicio_X_m", DOUBLE,
+    "Inicio_Y_m", DOUBLE,
+    "Angulo_graus", DOUBLE,
+    "Comprimento_m", DOUBLE,
+    "Largura_Galpao_m", DOUBLE,
+    "Passo_m", DOUBLE,
+    "Corredor_m", DOUBLE,
+    "Forno_Largura_m", DOUBLE,
+    "Forno_Comprimento_m", DOUBLE,
+    "Margem_m", DOUBLE,
+    "Numeracao", STRING,
+    "Fornos_por_Bloco", INTEGER,
+    "Passagem_m", DOUBLE,
+    "Cota_m", DOUBLE,
+    {
+        { 1, "S02", "", "Tipo A", 101, 232, 36.3, 145.6, -14.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 2, "S03", "", "Tipo B", 301, 432, 3.1, 12.3, -14.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 3, "S04", "", "Tipo A", 501, 632, 45.4, 181.9, -14.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 4, "S06", "A", "Tipo A", 1101, 1217, 70.4, 229.8, 76.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 5, "S06", "B", "Tipo A", 1301, 1417, 106.7, 220.8, 76.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 6, "S05", "A", "Tipo A", 701, 829, 213.4, 194.1, 76.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 7, "S05", "B", "Tipo A", 901, 1029, 249.7, 185.1, 76.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 8, "S07", "A", "Tipo A", 1501, 1620, 208.6, 784.1, 76.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 9, "S07", "B", "Tipo A", 1701, 1820, 244.9, 775.1, 76.0, 0.0, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "C", 10, 6.0, 0.0 },
+        { 10, "Fundição", "", "Contexto", 0, 0, 186.8, 619.5, 76.0, 120.0, 60.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 11, "Fundição", "", "Contexto", 0, 0, 24.1, 353.0, 76.0, 234.8, 55.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 12, "Sala Auxiliar", "", "Contexto", 0, 0, 539.4, 427.2, 76.0, 170.0, 22.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 13, "Sala Auxiliar", "", "Contexto", 0, 0, 565.6, 420.7, 76.0, 170.0, 22.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 14, "Sala Auxiliar", "", "Contexto", 0, 0, 591.8, 414.1, 76.0, 170.0, 22.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 15, "S01", "desligada", "Contexto", 0, 0, 12.1, 48.6, -14.0, 672.6, 25.4, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 16, "Sala Pasta", "", "Contexto", 0, 0, 276.1, -143.0, -14.0, 332.5, 50.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 17, "Fundição", "", "Contexto", 0, 0, 620.1, -228.8, -14.0, 110.0, 55.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 0.0 },
+        { 18, "Painel's 70/90", "", "Contexto baixo", 0, 0, 974.9, -564.6, -14.0, 165.0, 24.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 36.0 },
+        { 19, "Painel's 70/90", "", "Contexto baixo", 0, 0, 967.7, -593.7, -14.0, 165.0, 24.0, 7.52, 8.0, 7.0, 6.48, 15.0, "U", 10, 6.0, 36.0 }
+    }
+)

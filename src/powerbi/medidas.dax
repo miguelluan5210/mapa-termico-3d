@@ -1,0 +1,933 @@
+// ===== Tabela: TemperaturaCarcaca =====
+
+Ref 250 °C =
+250
+
+Ref 300 °C =
+300
+
+Temp Máx (°C) =
+MAX ( 'TemperaturaCarcaca'[Temp_Grafico] )
+
+Temp Média (°C) =
+AVERAGE ( 'TemperaturaCarcaca'[Temp_Grafico] )
+
+Temp Mín (°C) =
+MIN ( 'TemperaturaCarcaca'[Temp_Grafico] )
+
+Desvio Padrão (°C) =
+IF ( COUNT ( 'TemperaturaCarcaca'[Temp_Grafico] ) >= 2, STDEV.S ( 'TemperaturaCarcaca'[Temp_Grafico] ) )
+
+Nº Medições =
+COUNT ( 'TemperaturaCarcaca'[ID] )
+
+Medições com Temperatura =
+COUNT ( 'TemperaturaCarcaca'[Temp_Grafico] )
+
+Medições SUJO =
+CALCULATE ( COUNTROWS ( 'TemperaturaCarcaca' ), KEEPFILTERS ( 'TemperaturaCarcaca'[Temperatura] = -1 ) )
+
+Medições ≥ 250 °C =
+VAR _lim = [Ref 250 °C]
+RETURN
+    CALCULATE ( COUNTROWS ( 'TemperaturaCarcaca' ), KEEPFILTERS ( 'TemperaturaCarcaca'[Temp_Grafico] >= _lim ) )
+
+% Medições ≥ 250 °C =
+DIVIDE ( [Medições ≥ 250 °C], [Medições com Temperatura] )
+
+Fornos com Medição ≥ 250 °C =
+VAR _lim = [Ref 250 °C]
+RETURN
+    CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), KEEPFILTERS ( 'TemperaturaCarcaca'[Temp_Grafico] >= _lim ) )
+
+Nº Fornos =
+DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] )
+
+Última Medição =
+MAX ( 'TemperaturaCarcaca'[Dt_Medicao] )
+
+Txt Máx Contexto =
+VAR _val = [Temp Máx (°C)]
+VAR _linhas = FILTER ( 'TemperaturaCarcaca', 'TemperaturaCarcaca'[Temp_Grafico] = _val )
+VAR _n = COUNTROWS ( _linhas )
+VAR _um = TOPN ( 1, _linhas, 'TemperaturaCarcaca'[Dt_Medicao], DESC, 'TemperaturaCarcaca'[ID], DESC )
+VAR _forno = MAXX ( _um, 'TemperaturaCarcaca'[Forno] )
+VAR _zona = MAXX ( _um, 'TemperaturaCarcaca'[Zona] )
+VAR _dt = MAXX ( _um, 'TemperaturaCarcaca'[Dt_Medicao] )
+RETURN
+    IF (
+        NOT ISBLANK ( _val ),
+        "Forno " & _forno & " · " & _zona & " · " & FORMAT ( _dt, "dd/MM/yy HH:mm" )
+            & IF ( _n > 1, "  (+" & FORMAT ( _n - 1, "#,0" ) & " iguais)" )
+    )
+
+Txt Local da Máx =
+VAR _val = [Temp Máx (°C)]
+VAR _linhas = FILTER ( 'TemperaturaCarcaca', 'TemperaturaCarcaca'[Temp_Grafico] = _val )
+VAR _n = COUNTROWS ( _linhas )
+VAR _um = TOPN ( 1, _linhas, 'TemperaturaCarcaca'[Dt_Medicao], DESC, 'TemperaturaCarcaca'[ID], DESC )
+RETURN
+    IF (
+        NOT ISBLANK ( _val ),
+        MAXX ( _um, 'TemperaturaCarcaca'[Zona] ) & " · " & FORMAT ( MAXX ( _um, 'TemperaturaCarcaca'[Dt_Medicao] ), "dd/MM/yy HH:mm" )
+            & IF ( _n > 1, "  (+" & FORMAT ( _n - 1, "#,0" ) & " iguais)" )
+    )
+
+Txt Mín Contexto =
+VAR _val = [Temp Mín (°C)]
+VAR _linhas = FILTER ( 'TemperaturaCarcaca', 'TemperaturaCarcaca'[Temp_Grafico] = _val )
+VAR _n = COUNTROWS ( _linhas )
+VAR _um = TOPN ( 1, _linhas, 'TemperaturaCarcaca'[Dt_Medicao], DESC, 'TemperaturaCarcaca'[ID], DESC )
+VAR _forno = MAXX ( _um, 'TemperaturaCarcaca'[Forno] )
+VAR _zona = MAXX ( _um, 'TemperaturaCarcaca'[Zona] )
+VAR _dt = MAXX ( _um, 'TemperaturaCarcaca'[Dt_Medicao] )
+RETURN
+    IF (
+        NOT ISBLANK ( _val ),
+        "Forno " & _forno & " · " & _zona & " · " & FORMAT ( _dt, "dd/MM/yy HH:mm" )
+            & IF ( _n > 1, "  (+" & FORMAT ( _n - 1, "#,0" ) & " iguais)" )
+    )
+
+Txt Média Contexto =
+VAR _dp = [Desvio Padrão (°C)]
+VAR _nf = [Nº Fornos]
+RETURN
+    IF (
+        NOT ISBLANK ( [Temp Média (°C)] ),
+        "Desvio padrão " & IF ( ISBLANK ( _dp ), "n/d", FORMAT ( _dp, "0.0" ) & " °C" )
+            & " · " & FORMAT ( _nf, "#,0" ) & IF ( _nf = 1, " forno", " fornos" )
+    )
+
+Txt Medições Contexto =
+IF (
+    NOT ISBLANK ( [Nº Medições] ),
+    FORMAT ( COALESCE ( [Medições com Temperatura], 0 ), "#,0" ) & " com temperatura · "
+        & FORMAT ( COALESCE ( [Medições SUJO], 0 ), "#,0" ) & " SUJO"
+)
+
+Txt ≥ 250 Contexto =
+IF (
+    NOT ISBLANK ( [Medições com Temperatura] ),
+    FORMAT ( COALESCE ( [% Medições ≥ 250 °C], 0 ), "0.0%" ) & " das medições · "
+        & FORMAT ( COALESCE ( [Fornos com Medição ≥ 250 °C], 0 ), "#,0" ) & " fornos"
+)
+
+Txt Subtítulo Página =
+VAR _ini = MIN ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _fim = MAX ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _nf = [Nº Fornos]
+RETURN
+    IF (
+        ISBLANK ( _fim ),
+        "Sem medições no filtro atual",
+        "Período " & FORMAT ( _ini, "dd/MM/yyyy" ) & " a " & FORMAT ( _fim, "dd/MM/yyyy" )
+            & "   ·   " & FORMAT ( _nf, "#,0" ) & IF ( _nf = 1, " forno", " fornos" )
+            & "   ·   Última medição " & FORMAT ( _fim, "dd/MM/yyyy HH:mm" )
+            & "   ·   Base: últimos 365 dias"
+    )
+
+Situação Registro =
+IF ( [Medições SUJO] > 0, "SUJO" )
+
+Modo Mapa =
+SELECTEDVALUE ( 'Temp_Modo_Mapa'[Ordem], 1 )
+
+Temp Última Medição (°C) =
+VAR _ult =
+        ADDCOLUMNS (
+            SUMMARIZE ( 'TemperaturaCarcaca', 'TemperaturaCarcaca'[Forno], 'TemperaturaCarcaca'[Zona] ),
+            "@dt", CALCULATE ( MAX ( 'TemperaturaCarcaca'[Dt_Medicao] ) )
+        )
+    VAR _chaves =
+        SELECTCOLUMNS ( _ult, "F", 'TemperaturaCarcaca'[Forno], "Z", 'TemperaturaCarcaca'[Zona], "D", [@dt] )
+    RETURN
+        CALCULATE (
+            MAX ( 'TemperaturaCarcaca'[Temp_Grafico] ),
+            TREATAS ( _chaves, 'TemperaturaCarcaca'[Forno], 'TemperaturaCarcaca'[Zona], 'TemperaturaCarcaca'[Dt_Medicao] )
+        )
+
+Mapa SUJO Zona =
+IF (
+    [Modo Mapa] = 3,
+    VAR _ult =
+        ADDCOLUMNS (
+            SUMMARIZE ( 'TemperaturaCarcaca', 'TemperaturaCarcaca'[Forno], 'TemperaturaCarcaca'[Zona] ),
+            "@dt", CALCULATE ( MAX ( 'TemperaturaCarcaca'[Dt_Medicao] ) )
+        )
+    VAR _chaves =
+        SELECTCOLUMNS ( _ult, "F", 'TemperaturaCarcaca'[Forno], "Z", 'TemperaturaCarcaca'[Zona], "D", [@dt] )
+    RETURN
+        CALCULATE (
+            COUNTROWS ( 'TemperaturaCarcaca' ),
+            TREATAS ( _chaves, 'TemperaturaCarcaca'[Forno], 'TemperaturaCarcaca'[Zona], 'TemperaturaCarcaca'[Dt_Medicao] ),
+            KEEPFILTERS ( 'TemperaturaCarcaca'[Temperatura] = -1 )
+        ),
+    [Medições SUJO]
+)
+
+Mapa Valor Zona (°C) =
+SWITCH (
+    [Modo Mapa],
+    2, [Temp Média (°C)],
+    3, [Temp Última Medição (°C)],
+    [Temp Máx (°C)]
+)
+
+Mapa Térmico SVG =
+VAR _modo = [Modo Mapa]
+VAR _lim250 = [Ref 250 °C]
+VAR _lim300 = [Ref 300 °C]
+VAR _visDim = VALUES ( 'Zonas_Carcaca'[Zona] )
+VAR _visFato = FILTERS ( 'TemperaturaCarcaca'[Zona] )
+VAR _z =
+    ADDCOLUMNS (
+        ALLNOBLANKROW ( 'Zonas_Carcaca' ),
+        "@vis", ( 'Zonas_Carcaca'[Zona] IN _visDim ) && ( 'Zonas_Carcaca'[Zona] IN _visFato ),
+        "@v", CALCULATE ( [Mapa Valor Zona (°C)] ),
+        "@s", CALCULATE ( [Mapa SUJO Zona] ),
+        "@n", CALCULATE ( [Nº Medições] )
+    )
+VAR _zv = FILTER ( _z, [@vis] && NOT ISBLANK ( [@v] ) )
+VAR _min = MINX ( _zv, [@v] )
+VAR _max = MAXX ( _zv, [@v] )
+VAR _rng = _max - _min
+VAR _n250 = COUNTROWS ( FILTER ( _zv, [@v] >= _lim250 ) ) + 0
+VAR _nSujo = COUNTROWS ( FILTER ( _z, [@vis] && ISBLANK ( [@v] ) && [@s] > 0 ) ) + 0
+VAR _topo = TOPN ( 1, _zv, [@v], DESC, 'Zonas_Carcaca'[Ordem], ASC )
+VAR _zonaMax = MAXX ( _topo, 'Zonas_Carcaca'[Zona] )
+VAR _txtMin = IF ( _min = INT ( _min ), FORMAT ( _min, "0" ), FORMAT ( _min, "0.0" ) )
+VAR _txtMax = IF ( _max = INT ( _max ), FORMAT ( _max, "0" ), FORMAT ( _max, "0.0" ) )
+VAR _txtRng = IF ( _rng = INT ( _rng ), FORMAT ( _rng, "0" ), FORMAT ( _rng, "0.0" ) )
+VAR _tiles =
+    CONCATENATEX (
+        _z,
+        VAR _x = 'Zonas_Carcaca'[Pos_X]
+        VAR _y = 'Zonas_Carcaca'[Pos_Y]
+        VAR _v = [@v]
+        VAR _vis = [@vis]
+        VAR _s = [@s]
+        VAR _n = [@n]
+        VAR _temV = NOT ISBLANK ( _v )
+        VAR _t = IF ( _temV, IF ( _rng > 0, DIVIDE ( _v - _min, _rng ), 0.5 ), 0 )
+        VAR _seg = MIN ( INT ( _t * 4 ), 3 )
+        VAR _f = _t * 4 - _seg
+        VAR _r0 = SWITCH ( _seg, 0, 255, 1, 255, 2, 253, 240 )
+        VAR _r1 = SWITCH ( _seg, 0, 255, 1, 253, 2, 240, 196 )
+        VAR _g0 = SWITCH ( _seg, 0, 245, 1, 212, 2, 163, 104 )
+        VAR _g1 = SWITCH ( _seg, 0, 212, 1, 163, 2, 104, 41 )
+        VAR _b0 = SWITCH ( _seg, 0, 214, 1, 138, 2, 91, 58 )
+        VAR _b1 = SWITCH ( _seg, 0, 138, 1, 91, 2, 58, 28 )
+        VAR _cor =
+            "rgb(" & FORMAT ( _r0 + ( _r1 - _r0 ) * _f, "0" ) & ","
+                & FORMAT ( _g0 + ( _g1 - _g0 ) * _f, "0" ) & ","
+                & FORMAT ( _b0 + ( _b1 - _b0 ) * _f, "0" ) & ")"
+        VAR _fill =
+            SWITCH (
+                TRUE (),
+                NOT _vis, "rgb(242,244,248)",
+                _temV, _cor,
+                _s > 0, "rgb(213,217,227)",
+                "rgb(255,255,255)"
+            )
+        VAR _txt = IF ( _vis && _temV && _t >= 0.85, "rgb(255,255,255)", "rgb(17,22,61)" )
+        VAR _cz = IF ( _vis, _txt, "rgb(150,156,176)" )
+        VAR _stroke =
+            SWITCH (
+                TRUE (),
+                NOT _vis, "rgb(170,176,196)",
+                _temV && _v >= _lim300, "rgb(122,11,11)",
+                _temV && _v >= _lim250, "rgb(196,41,28)",
+                "rgb(205,210,222)"
+            )
+        VAR _sw =
+            SWITCH (
+                TRUE (),
+                NOT _vis, "1.5",
+                _temV && _v >= _lim300, "5",
+                _temV && _v >= _lim250, "3",
+                "1"
+            )
+        VAR _dash = IF ( NOT _vis, " stroke-dasharray='5 4'", "" )
+        VAR _rot =
+            SWITCH (
+                TRUE (),
+                NOT _vis, "&%238212;",
+                _temV, IF ( _v = INT ( _v ), FORMAT ( _v, "0" ), FORMAT ( _v, "0.0" ) ),
+                _s > 0, "SUJO",
+                _n > 0, "s/ valor",
+                "&%238212;"
+            )
+        VAR _fs = SWITCH ( TRUE (), _vis && _temV, "24", _vis && _s > 0, "17", "14" )
+        RETURN
+            "<rect x='" & FORMAT ( _x - 52, "0" ) & "' y='" & FORMAT ( _y - 28, "0" )
+                & "' width='104' height='56' rx='10' fill='" & _fill & "' stroke='" & _stroke
+                & "' stroke-width='" & _sw & "'" & _dash & "/>"
+                & "<text x='" & FORMAT ( _x, "0" ) & "' y='" & FORMAT ( _y - 9, "0" )
+                & "' text-anchor='middle' font-size='15' font-weight='600' fill='" & _cz
+                & "' fill-opacity='0.85'>" & 'Zonas_Carcaca'[Zona] & "</text>"
+                & "<text x='" & FORMAT ( _x, "0" ) & "' y='" & FORMAT ( _y + 18, "0" )
+                & "' text-anchor='middle' font-size='" & _fs & "' font-weight='700' fill='" & _cz & "'>"
+                & _rot & "</text>",
+        "",
+        'Zonas_Carcaca'[Ordem], ASC
+    )
+VAR _selos =
+    CONCATENATEX (
+        FILTER ( _z, [@vis] && NOT ISBLANK ( [@v] ) && [@s] > 0 ),
+        VAR _x = 'Zonas_Carcaca'[Pos_X]
+        VAR _y = 'Zonas_Carcaca'[Pos_Y]
+        VAR _s = [@s]
+        RETURN
+            "<circle cx='" & FORMAT ( _x + 46, "0" ) & "' cy='" & FORMAT ( _y - 24, "0" )
+                & "' r='11' fill='rgb(95,102,128)' stroke='white' stroke-width='2'/>"
+                & "<text x='" & FORMAT ( _x + 46, "0" ) & "' y='" & FORMAT ( _y - 20, "0" )
+                & "' text-anchor='middle' font-size='" & IF ( _s > 99, "8", "11" )
+                & "' font-weight='700' fill='white'>" & IF ( _s > 99, "99+", FORMAT ( _s, "0" ) ) & "</text>",
+        "",
+        'Zonas_Carcaca'[Ordem], ASC
+    )
+VAR _nF = [Nº Fornos]
+VAR _dtIni = MIN ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _dtFim = MAX ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _tit =
+    SWITCH (
+        TRUE (),
+        _nF = 1, "Forno " & MAX ( 'TemperaturaCarcaca'[Forno] ),
+        _nF > 1, FORMAT ( _nF, "#,0" ) & " fornos",
+        "Sem medi&%23231;&%23245;es no filtro"
+    )
+VAR _sub =
+    SWITCH (
+        _modo,
+        2, "M&%23233;dia do per&%23237;odo" & IF ( _nF > 1, " &%23183; m&%23233;dia de todos os fornos" ),
+        3, "&%23218;ltima medi&%23231;&%23227;o"
+            & IF ( _nF = 1, " &%23183; " & FORMAT ( _dtFim, "dd/MM/yyyy HH:mm" ), " &%23183; pior caso de cada zona" ),
+        "M&%23225;xima do per&%23237;odo" & IF ( _nF > 1, " &%23183; pior caso de cada zona" )
+    )
+VAR _per =
+    IF (
+        NOT ISBLANK ( _dtFim ),
+        "Per&%23237;odo " & FORMAT ( _dtIni, "dd/MM/yyyy" ) & " a " & FORMAT ( _dtFim, "dd/MM/yyyy" )
+    )
+VAR _leg =
+    IF (
+        NOT ISEMPTY ( _zv ),
+        "<rect x='320' y='226' width='36' height='14' fill='rgb(255,238,199)'/><rect x='356' y='226' width='36' height='14' fill='rgb(255,225,168)'/><rect x='392' y='226' width='36' height='14' fill='rgb(255,212,138)'/><rect x='428' y='226' width='36' height='14' fill='rgb(254,192,119)'/><rect x='464' y='226' width='36' height='14' fill='rgb(253,173,100)'/><rect x='500' y='226' width='36' height='14' fill='rgb(250,151,84)'/><rect x='536' y='226' width='36' height='14' fill='rgb(245,128,71)'/><rect x='572' y='226' width='36' height='14' fill='rgb(240,104,58)'/><rect x='608' y='226' width='36' height='14' fill='rgb(222,79,46)'/><rect x='644' y='226' width='36' height='14' fill='rgb(205,54,34)'/>"
+            & "<text x='320' y='258' font-size='14' fill='rgb(95,102,128)'>" & _txtMin & " &%23176;C</text>"
+            & "<text x='680' y='258' text-anchor='end' font-size='14' fill='rgb(95,102,128)'>" & _txtMax & " &%23176;C</text>"
+            & "<text x='500' y='258' text-anchor='middle' font-size='12' fill='rgb(138,144,166)'>escala relativa ao filtro</text>",
+        "<text x='500' y='240' text-anchor='middle' font-size='14' fill='rgb(138,144,166)'>Sem temperaturas no filtro atual</text>"
+    )
+VAR _marc =
+    "<rect x='292' y='278' width='26' height='16' rx='4' fill='white' stroke='rgb(122,11,11)' stroke-width='4'/>"
+        & "<text x='326' y='291' font-size='13' fill='rgb(95,102,128)'>&%238805; 300 &%23176;C</text>"
+        & "<rect x='426' y='278' width='26' height='16' rx='4' fill='white' stroke='rgb(196,41,28)' stroke-width='3'/>"
+        & "<text x='460' y='291' font-size='13' fill='rgb(95,102,128)'>&%238805; 250 &%23176;C</text>"
+        & "<rect x='560' y='278' width='26' height='16' rx='4' fill='rgb(213,217,227)' stroke='rgb(205,210,222)'/>"
+        & "<text x='594' y='291' font-size='13' fill='rgb(95,102,128)'>SUJO (-1)</text>"
+        & "<rect x='292' y='304' width='26' height='16' rx='4' fill='rgb(242,244,248)' stroke='rgb(170,176,196)' stroke-dasharray='4 3'/>"
+        & "<text x='326' y='317' font-size='13' fill='rgb(95,102,128)'>fora do filtro</text>"
+        & "<rect x='426' y='304' width='26' height='16' rx='4' fill='white' stroke='rgb(205,210,222)'/>"
+        & "<text x='460' y='317' font-size='13' fill='rgb(95,102,128)'>sem medi&%23231;&%23227;o</text>"
+        & "<circle cx='572' cy='312' r='9' fill='rgb(95,102,128)'/>"
+        & "<text x='572' y='316' text-anchor='middle' font-size='10' font-weight='700' fill='white'>3</text>"
+        & "<text x='588' y='317' font-size='13' fill='rgb(95,102,128)'>registros SUJO</text>"
+VAR _resumo1 =
+    "Zonas &%238805; 250 &%23176;C: " & _n250 & "  &%23183;  Zonas SUJO: " & _nSujo
+VAR _resumo2 = IF ( NOT ISEMPTY ( _zv ), "Zona mais quente: " & _zonaMax & " (" & _txtMax & " &%23176;C)" )
+VAR _resumo3 = IF ( NOT ISEMPTY ( _zv ), "Amplitude entre zonas: " & _txtRng & " &%23176;C" )
+VAR _fora = EXCEPT ( DISTINCT ( 'TemperaturaCarcaca'[Zona] ), ALLNOBLANKROW ( 'Zonas_Carcaca'[Zona] ) )
+VAR _nFora = COUNTROWS ( _fora ) + 0
+VAR _foraTxt =
+    CONCATENATEX (
+        _fora,
+        VAR _zz = 'TemperaturaCarcaca'[Zona]
+        RETURN
+            IF ( ISBLANK ( _zz ) || _zz = "", "(vazio)", SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( _zz, "%", "%25" ), "#", "%23" ), "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&apos;" ) ),
+        ", "
+    )
+VAR _aviso =
+    IF (
+        _nFora > 0,
+        "<text x='500' y='448' text-anchor='middle' font-size='13' font-weight='700' fill='rgb(196,41,28)'>Aten&%23231;&%23227;o: "
+            & _nFora & " zona(s) da base sem posi&%23231;&%23227;o no mapa: " & _foraTxt & "</text>"
+    )
+VAR _svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 650' font-family='Segoe UI, Arial, sans-serif'>"
+        & "<rect width='1000' height='650' fill='white'/>"
+        & "<text x='500' y='20' text-anchor='middle' font-size='13' letter-spacing='3' fill='rgb(138,144,166)'>LADO INT</text>"
+        & "<text x='500' y='643' text-anchor='middle' font-size='13' letter-spacing='3' fill='rgb(138,144,166)'>LADO EXT</text>"
+        & "<text transform='translate(14 324) rotate(-90)' text-anchor='middle' font-size='13' letter-spacing='3' fill='rgb(138,144,166)'>CABECEIRA A</text>"
+        & "<text transform='translate(986 324) rotate(90)' text-anchor='middle' font-size='13' letter-spacing='3' fill='rgb(138,144,166)'>CABECEIRA B</text>"
+        & _tiles & _selos
+        & "<text x='500' y='154' text-anchor='middle' font-size='30' font-weight='700' fill='rgb(17,22,61)'>" & _tit & "</text>"
+        & "<text x='500' y='184' text-anchor='middle' font-size='17' fill='rgb(95,102,128)'>" & _sub & "</text>"
+        & "<text x='500' y='208' text-anchor='middle' font-size='14' fill='rgb(138,144,166)'>" & _per & "</text>"
+        & _leg & _marc
+        & "<text x='500' y='362' text-anchor='middle' font-size='17' fill='rgb(17,22,61)'>" & _resumo1 & "</text>"
+        & "<text x='500' y='390' text-anchor='middle' font-size='17' font-weight='600' fill='rgb(17,22,61)'>" & _resumo2 & "</text>"
+        & "<text x='500' y='414' text-anchor='middle' font-size='14' fill='rgb(95,102,128)'>" & _resumo3 & "</text>"
+        & _aviso
+        & "</svg>"
+RETURN
+    "data:image/svg+xml;utf8," & _svg
+
+Zonas fora do mapa =
+COUNTROWS ( EXCEPT ( DISTINCT ( 'TemperaturaCarcaca'[Zona] ), ALLNOBLANKROW ( 'Zonas_Carcaca'[Zona] ) ) ) + 0
+
+Temperaturas com casa decimal =
+COUNTROWS ( FILTER ( 'TemperaturaCarcaca', NOT ISBLANK ( 'TemperaturaCarcaca'[Temp_Grafico] ) && 'TemperaturaCarcaca'[Temp_Grafico] <> INT ( 'TemperaturaCarcaca'[Temp_Grafico] ) ) ) + 0
+
+Zonas fora do mapa (lista) =
+CONCATENATEX ( EXCEPT ( DISTINCT ( 'TemperaturaCarcaca'[Zona] ), ALLNOBLANKROW ( 'Zonas_Carcaca'[Zona] ) ), 'TemperaturaCarcaca'[Zona], ", " )
+
+Ocorrências Registradas =
+VAR _fornos = VALUES ( 'TemperaturaCarcaca'[Forno] )
+VAR _ini = CALCULATE ( MIN ( 'TemperaturaCarcaca'[Dt_Medicao] ), ALLSELECTED ( 'TemperaturaCarcaca' ) )
+VAR _lados = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Lado_Ocorrencia] ), TREATAS ( VALUES ( 'TemperaturaCarcaca'[Zona] ), 'Zonas_Carcaca'[Zona] ) )
+VAR _outros = EXCEPT ( { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, _lados )
+RETURN
+    IF (
+        NOT ISBLANK ( _ini ) && NOT ISEMPTY ( _fornos ),
+        CALCULATE (
+            COUNTROWS ( 'Ocorrencias' ),
+            KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _ini ),
+            KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros ) )
+        ) + 0
+    )
+
+Txt Ocorrências Contexto =
+VAR _fornos = VALUES ( 'TemperaturaCarcaca'[Forno] )
+VAR _ini = CALCULATE ( MIN ( 'TemperaturaCarcaca'[Dt_Medicao] ), ALLSELECTED ( 'TemperaturaCarcaca' ) )
+VAR _lados = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Lado_Ocorrencia] ), TREATAS ( VALUES ( 'TemperaturaCarcaca'[Zona] ), 'Zonas_Carcaca'[Zona] ) )
+VAR _outros = EXCEPT ( { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, _lados )
+VAR _tipos =
+    CALCULATETABLE (
+        VALUES ( 'Ocorrencias'[Ds_Ocorrencia] ),
+        KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+        KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _ini ),
+        KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros ) )
+    )
+VAR _cont =
+    ADDCOLUMNS (
+        _tipos,
+        "@n",
+            CALCULATE (
+                COUNTROWS ( 'Ocorrencias' ),
+                KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+                KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _ini ),
+                KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros ) )
+            )
+    )
+VAR _top = TOPN ( 3, _cont, [@n], DESC, 'Ocorrencias'[Ds_Ocorrencia], ASC )
+RETURN
+    IF (
+        NOT ISBLANK ( _ini ),
+        "desde " & FORMAT ( _ini, "dd/MM/yy" )
+            & IF ( NOT ISEMPTY ( _top ), " · " & CONCATENATEX ( _top, 'Ocorrencias'[Ds_Ocorrencia] & " " & [@n], " · ", [@n], DESC ) )
+    )
+
+Ocorrências no Dia =
+VAR _d = MAX ( 'Calendario_Carcaca'[Data] )
+VAR _fornos = CALCULATETABLE ( VALUES ( 'TemperaturaCarcaca'[Forno] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _ini = CALCULATE ( MIN ( 'TemperaturaCarcaca'[Data_Medicao] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _fim = CALCULATE ( MAX ( 'TemperaturaCarcaca'[Data_Medicao] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _lados = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Lado_Ocorrencia] ), TREATAS ( CALCULATETABLE ( VALUES ( 'TemperaturaCarcaca'[Zona] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) ), 'Zonas_Carcaca'[Zona] ) )
+VAR _outros = EXCEPT ( { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, _lados )
+RETURN
+    IF (
+        _d >= _ini && _d <= _fim,
+        CALCULATE (
+            COUNTROWS ( 'Ocorrencias' ),
+            KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _d ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] < _d + 1 ),
+            KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros ) )
+        ) + 0
+    )
+
+Tipos de Ocorrência no Dia =
+VAR _d = MAX ( 'Calendario_Carcaca'[Data] )
+VAR _fornos = CALCULATETABLE ( VALUES ( 'TemperaturaCarcaca'[Forno] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _ini = CALCULATE ( MIN ( 'TemperaturaCarcaca'[Data_Medicao] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _fim = CALCULATE ( MAX ( 'TemperaturaCarcaca'[Data_Medicao] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _lados = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Lado_Ocorrencia] ), TREATAS ( CALCULATETABLE ( VALUES ( 'TemperaturaCarcaca'[Zona] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) ), 'Zonas_Carcaca'[Zona] ) )
+VAR _outros = EXCEPT ( { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, _lados )
+RETURN
+    IF (
+        _d >= _ini && _d <= _fim,
+        CONCATENATEX (
+            ADDCOLUMNS (
+                CALCULATETABLE ( VALUES ( 'Ocorrencias'[Ds_Ocorrencia] ), KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _d ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] < _d + 1 ),
+            KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros ) ) ),
+                "@n", CALCULATE ( COUNTROWS ( 'Ocorrencias' ), KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _d ),
+            KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] < _d + 1 ),
+            KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros ) ) )
+            ),
+            'Ocorrencias'[Ds_Ocorrencia] & " " & [@n], " · ", [@n], DESC
+        )
+    )
+
+Linha 250 °C =
+VAR _d = MAX ( 'Calendario_Carcaca'[Data] )
+VAR _ini = CALCULATE ( MIN ( 'TemperaturaCarcaca'[Data_Medicao] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+VAR _fim = CALCULATE ( MAX ( 'TemperaturaCarcaca'[Data_Medicao] ), REMOVEFILTERS ( 'Calendario_Carcaca' ) )
+RETURN
+    IF ( _d >= _ini && _d <= _fim, [Ref 250 °C] )
+
+Ocorrência no Contexto =
+VAR _fornos = VALUES ( 'TemperaturaCarcaca'[Forno] )
+VAR _ini = MIN ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _lados = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Lado_Ocorrencia] ), TREATAS ( VALUES ( 'TemperaturaCarcaca'[Zona] ), 'Zonas_Carcaca'[Zona] ) )
+VAR _outros = EXCEPT ( { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, _lados )
+VAR _f = SELECTEDVALUE ( 'Ocorrencias'[Cd_Forno] )
+VAR _t = SELECTEDVALUE ( 'Ocorrencias'[Dt_Ocorrencia_Completa] )
+VAR _l = SELECTEDVALUE ( 'Ocorrencias'[Lado_Corrigido] )
+RETURN
+    IF (
+        NOT ISBLANK ( _ini ) && NOT ISBLANK ( _f ) && _f IN _fornos && _t >= _ini && NOT ( _l IN _outros ),
+        1
+    )
+
+Temp Lado Antes (°C) =
+VAR _umForno = CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), ALLSELECTED ( 'TemperaturaCarcaca' ) ) = 1
+VAR _f = SELECTEDVALUE ( 'Ocorrencias'[Cd_Forno] )
+VAR _t = SELECTEDVALUE ( 'Ocorrencias'[Dt_Ocorrencia_Completa] )
+VAR _lado = SELECTEDVALUE ( 'Ocorrencias'[Lado_Corrigido] )
+VAR _zonas = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Zona] ), REMOVEFILTERS ( 'Zonas_Carcaca' ), 'Zonas_Carcaca'[Lado_Ocorrencia] = _lado )
+VAR _fz = FILTER ( ALL ( 'TemperaturaCarcaca'[Zona] ), ISEMPTY ( _zonas ) || 'TemperaturaCarcaca'[Zona] IN _zonas )
+VAR _tx =
+    CALCULATE ( MAX ( 'TemperaturaCarcaca'[Dt_Medicao] ), REMOVEFILTERS ( 'TemperaturaCarcaca' ), 'TemperaturaCarcaca'[Forno] = _f, 'TemperaturaCarcaca'[Dt_Medicao] < _t, _fz )
+VAR _dia = DATE ( YEAR ( _tx ), MONTH ( _tx ), DAY ( _tx ) )
+VAR _linhas =
+    CALCULATETABLE (
+        SELECTCOLUMNS ( 'TemperaturaCarcaca', "@z", 'TemperaturaCarcaca'[Zona], "@v", 'TemperaturaCarcaca'[Temp_Grafico], "@t", 'TemperaturaCarcaca'[Dt_Medicao] ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Dt_Medicao] >= _dia,
+            'TemperaturaCarcaca'[Dt_Medicao] < _t,
+        _fz,
+        NOT ISBLANK ( 'TemperaturaCarcaca'[Temp_Grafico] )
+    )
+VAR _top = TOPN ( 1, _linhas, [@v], DESC, [@t], DESC )
+RETURN
+    IF ( _umForno && NOT ISBLANK ( _f ) && NOT ISBLANK ( _t ) && NOT ISBLANK ( _tx ), MAXX ( _top, [@v] ) )
+
+Temp Lado Depois (°C) =
+VAR _umForno = CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), ALLSELECTED ( 'TemperaturaCarcaca' ) ) = 1
+VAR _f = SELECTEDVALUE ( 'Ocorrencias'[Cd_Forno] )
+VAR _t = SELECTEDVALUE ( 'Ocorrencias'[Dt_Ocorrencia_Completa] )
+VAR _lado = SELECTEDVALUE ( 'Ocorrencias'[Lado_Corrigido] )
+VAR _zonas = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Zona] ), REMOVEFILTERS ( 'Zonas_Carcaca' ), 'Zonas_Carcaca'[Lado_Ocorrencia] = _lado )
+VAR _fz = FILTER ( ALL ( 'TemperaturaCarcaca'[Zona] ), ISEMPTY ( _zonas ) || 'TemperaturaCarcaca'[Zona] IN _zonas )
+VAR _tx =
+    CALCULATE ( MIN ( 'TemperaturaCarcaca'[Dt_Medicao] ), REMOVEFILTERS ( 'TemperaturaCarcaca' ), 'TemperaturaCarcaca'[Forno] = _f, 'TemperaturaCarcaca'[Dt_Medicao] > _t, _fz )
+VAR _dia = DATE ( YEAR ( _tx ), MONTH ( _tx ), DAY ( _tx ) )
+VAR _linhas =
+    CALCULATETABLE (
+        SELECTCOLUMNS ( 'TemperaturaCarcaca', "@z", 'TemperaturaCarcaca'[Zona], "@v", 'TemperaturaCarcaca'[Temp_Grafico], "@t", 'TemperaturaCarcaca'[Dt_Medicao] ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Dt_Medicao] > _t,
+            'TemperaturaCarcaca'[Dt_Medicao] < _dia + 1,
+        _fz,
+        NOT ISBLANK ( 'TemperaturaCarcaca'[Temp_Grafico] )
+    )
+VAR _top = TOPN ( 1, _linhas, [@v], DESC, [@t], DESC )
+RETURN
+    IF ( _umForno && NOT ISBLANK ( _f ) && NOT ISBLANK ( _t ) && NOT ISBLANK ( _tx ), MAXX ( _top, [@v] ) )
+
+Txt Temp Lado Antes =
+VAR _umForno = CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), ALLSELECTED ( 'TemperaturaCarcaca' ) ) = 1
+VAR _f = SELECTEDVALUE ( 'Ocorrencias'[Cd_Forno] )
+VAR _t = SELECTEDVALUE ( 'Ocorrencias'[Dt_Ocorrencia_Completa] )
+VAR _lado = SELECTEDVALUE ( 'Ocorrencias'[Lado_Corrigido] )
+VAR _zonas = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Zona] ), REMOVEFILTERS ( 'Zonas_Carcaca' ), 'Zonas_Carcaca'[Lado_Ocorrencia] = _lado )
+VAR _fz = FILTER ( ALL ( 'TemperaturaCarcaca'[Zona] ), ISEMPTY ( _zonas ) || 'TemperaturaCarcaca'[Zona] IN _zonas )
+VAR _tx =
+    CALCULATE ( MAX ( 'TemperaturaCarcaca'[Dt_Medicao] ), REMOVEFILTERS ( 'TemperaturaCarcaca' ), 'TemperaturaCarcaca'[Forno] = _f, 'TemperaturaCarcaca'[Dt_Medicao] < _t, _fz )
+VAR _dia = DATE ( YEAR ( _tx ), MONTH ( _tx ), DAY ( _tx ) )
+VAR _linhas =
+    CALCULATETABLE (
+        SELECTCOLUMNS ( 'TemperaturaCarcaca', "@z", 'TemperaturaCarcaca'[Zona], "@v", 'TemperaturaCarcaca'[Temp_Grafico], "@t", 'TemperaturaCarcaca'[Dt_Medicao] ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Dt_Medicao] >= _dia,
+            'TemperaturaCarcaca'[Dt_Medicao] < _t,
+        _fz,
+        NOT ISBLANK ( 'TemperaturaCarcaca'[Temp_Grafico] )
+    )
+VAR _top = TOPN ( 1, _linhas, [@v], DESC, [@t], DESC )
+VAR _v = MAXX ( _top, [@v] )
+RETURN
+    IF (
+        NOT ISBLANK ( _f ) && NOT ISBLANK ( _t ),
+        IF (
+            NOT _umForno, "selecione 1 forno",
+        IF (
+            ISBLANK ( _tx ), "Sem medição antes",
+            IF (
+                ISBLANK ( _v ), "SUJO em " & FORMAT ( _tx, "dd/MM/yy" ),
+                IF ( _v = INT ( _v ), FORMAT ( _v, "0" ), FORMAT ( _v, "0.0" ) ) & " °C · " & MAXX ( _top, [@z] ) & " · " & FORMAT ( MAXX ( _top, [@t] ), "dd/MM/yy HH:mm" )
+            )
+        )
+        )
+    )
+
+Txt Temp Lado Depois =
+VAR _umForno = CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), ALLSELECTED ( 'TemperaturaCarcaca' ) ) = 1
+VAR _f = SELECTEDVALUE ( 'Ocorrencias'[Cd_Forno] )
+VAR _t = SELECTEDVALUE ( 'Ocorrencias'[Dt_Ocorrencia_Completa] )
+VAR _lado = SELECTEDVALUE ( 'Ocorrencias'[Lado_Corrigido] )
+VAR _zonas = CALCULATETABLE ( VALUES ( 'Zonas_Carcaca'[Zona] ), REMOVEFILTERS ( 'Zonas_Carcaca' ), 'Zonas_Carcaca'[Lado_Ocorrencia] = _lado )
+VAR _fz = FILTER ( ALL ( 'TemperaturaCarcaca'[Zona] ), ISEMPTY ( _zonas ) || 'TemperaturaCarcaca'[Zona] IN _zonas )
+VAR _tx =
+    CALCULATE ( MIN ( 'TemperaturaCarcaca'[Dt_Medicao] ), REMOVEFILTERS ( 'TemperaturaCarcaca' ), 'TemperaturaCarcaca'[Forno] = _f, 'TemperaturaCarcaca'[Dt_Medicao] > _t, _fz )
+VAR _dia = DATE ( YEAR ( _tx ), MONTH ( _tx ), DAY ( _tx ) )
+VAR _linhas =
+    CALCULATETABLE (
+        SELECTCOLUMNS ( 'TemperaturaCarcaca', "@z", 'TemperaturaCarcaca'[Zona], "@v", 'TemperaturaCarcaca'[Temp_Grafico], "@t", 'TemperaturaCarcaca'[Dt_Medicao] ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Dt_Medicao] > _t,
+            'TemperaturaCarcaca'[Dt_Medicao] < _dia + 1,
+        _fz,
+        NOT ISBLANK ( 'TemperaturaCarcaca'[Temp_Grafico] )
+    )
+VAR _top = TOPN ( 1, _linhas, [@v], DESC, [@t], DESC )
+VAR _v = MAXX ( _top, [@v] )
+VAR _antes = [Temp Lado Antes (°C)]
+VAR _dif = _v - _antes
+VAR _delta = IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _antes ), " (" & IF ( _dif > 0, "+", "" ) & IF ( _dif = INT ( _dif ), FORMAT ( _dif, "0" ), FORMAT ( _dif, "0.0" ) ) & " °C)" )
+RETURN
+    IF (
+        NOT ISBLANK ( _f ) && NOT ISBLANK ( _t ),
+        IF (
+            NOT _umForno, "selecione 1 forno",
+        IF (
+            ISBLANK ( _tx ), "Sem medição depois",
+            IF (
+                ISBLANK ( _v ), "SUJO em " & FORMAT ( _tx, "dd/MM/yy" ),
+                IF ( _v = INT ( _v ), FORMAT ( _v, "0" ), FORMAT ( _v, "0.0" ) ) & " °C · " & MAXX ( _top, [@z] ) & " · " & FORMAT ( MAXX ( _top, [@t] ), "dd/MM/yy HH:mm" ) & _delta
+            )
+        )
+        )
+    )
+
+Txt Medição Seguinte da Zona =
+VAR _umForno = CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), ALLSELECTED ( 'TemperaturaCarcaca' ) ) = 1
+VAR _f = SELECTEDVALUE ( 'TemperaturaCarcaca'[Forno] )
+VAR _z = SELECTEDVALUE ( 'TemperaturaCarcaca'[Zona] )
+VAR _t = SELECTEDVALUE ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _v = MAX ( 'TemperaturaCarcaca'[Temp_Grafico] )
+VAR _tn =
+    CALCULATE (
+        MIN ( 'TemperaturaCarcaca'[Dt_Medicao] ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Zona] = _z,
+        'TemperaturaCarcaca'[Dt_Medicao] > _t
+    )
+VAR _dias = _tn - _t
+VAR _vn =
+    CALCULATE ( MAX ( 'TemperaturaCarcaca'[Temp_Grafico] ), REMOVEFILTERS ( 'TemperaturaCarcaca' ), 'TemperaturaCarcaca'[Forno] = _f, 'TemperaturaCarcaca'[Zona] = _z, 'TemperaturaCarcaca'[Dt_Medicao] = _tn )
+VAR _sujo =
+    CALCULATE (
+        COUNTROWS ( 'TemperaturaCarcaca' ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Zona] = _z,
+        'TemperaturaCarcaca'[Dt_Medicao] = _tn,
+        'TemperaturaCarcaca'[Temperatura] = -1
+    ) > 0
+VAR _int = IF (
+        _dias * 24 < 1, "< 1 h",
+        IF ( _dias < 1, FORMAT ( _dias * 24, "0" ) & " h", FORMAT ( _dias, "0.0" ) & " d" )
+    )
+VAR _valor = IF ( ISBLANK ( _vn ), IF ( _sujo, "SUJO", "sem valor" ), IF ( _vn = INT ( _vn ), FORMAT ( _vn, "0" ), FORMAT ( _vn, "0.0" ) ) & " °C" )
+VAR _dif = _vn - _v
+VAR _delta =
+    IF ( NOT ISBLANK ( _vn ) && NOT ISBLANK ( _v ), " · " & IF ( _dif > 0, "+", "" ) & IF ( _dif = INT ( _dif ), FORMAT ( _dif, "0" ), FORMAT ( _dif, "0.0" ) ) & " °C" )
+RETURN
+    IF (
+        ISBLANK ( _v ), BLANK (),
+        IF (
+            NOT _umForno, "selecione 1 forno",
+            IF (
+                ISBLANK ( _tn ), "Sem medição seguinte",
+                _valor & " em " & FORMAT ( _tn, "dd/MM/yy HH:mm" ) & " (+" & _int & _delta & ")"
+            )
+        )
+    )
+
+Txt Ocorrências após a Medição =
+VAR _umForno = CALCULATE ( DISTINCTCOUNT ( 'TemperaturaCarcaca'[Forno] ), ALLSELECTED ( 'TemperaturaCarcaca' ) ) = 1
+VAR _f = SELECTEDVALUE ( 'TemperaturaCarcaca'[Forno] )
+VAR _z = SELECTEDVALUE ( 'TemperaturaCarcaca'[Zona] )
+VAR _t = SELECTEDVALUE ( 'TemperaturaCarcaca'[Dt_Medicao] )
+VAR _v = MAX ( 'TemperaturaCarcaca'[Temp_Grafico] )
+VAR _tn =
+    CALCULATE (
+        MIN ( 'TemperaturaCarcaca'[Dt_Medicao] ),
+        REMOVEFILTERS ( 'TemperaturaCarcaca' ),
+        'TemperaturaCarcaca'[Forno] = _f,
+        'TemperaturaCarcaca'[Zona] = _z,
+        'TemperaturaCarcaca'[Dt_Medicao] > _t
+    )
+VAR _dias = _tn - _t
+VAR _fim = IF ( ISBLANK ( _tn ), DATE ( 2100, 1, 1 ), _tn )
+VAR _lado = CALCULATE ( MAX ( 'Zonas_Carcaca'[Lado_Ocorrencia] ), REMOVEFILTERS ( 'Zonas_Carcaca' ), 'Zonas_Carcaca'[Zona] = _z )
+VAR _outros = FILTER ( { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, NOT ISBLANK ( _lado ) && [Value] <> _lado )
+VAR _occ =
+    CALCULATETABLE (
+        SELECTCOLUMNS (
+            'Ocorrencias',
+            "@t", 'Ocorrencias'[Dt_Ocorrencia_Completa],
+            "@tipo", 'Ocorrencias'[Ds_Ocorrencia],
+            "@lado", 'Ocorrencias'[Lado_Corrigido],
+            "@id", 'Ocorrencias'[Id]
+        ),
+        'Ocorrencias'[Cd_Forno] = _f,
+        'Ocorrencias'[Dt_Ocorrencia_Completa] > _t,
+        'Ocorrencias'[Dt_Ocorrencia_Completa] <= _fim,
+        NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros )
+    )
+VAR _n = COUNTROWS ( _occ )
+VAR _prim = TOPN ( 1, _occ, [@t], ASC, [@id], ASC )
+VAR _dt1 = MAXX ( _prim, [@t] )
+VAR _d1 = _dt1 - _t
+VAR _int =
+    IF (
+        _d1 * 24 < 1, "< 1 h",
+        IF ( _d1 < 1, FORMAT ( _d1 * 24, "0" ) & " h", FORMAT ( _d1, "0.0" ) & " d" )
+    )
+VAR _lado1 = MAXX ( _prim, [@lado] )
+VAR _obs = IF ( _lado1 IN { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B" }, "", " · lado não informado" )
+VAR _mais = IF ( _n > 1, " e mais " & FORMAT ( _n - 1, "0" ) & IF ( _n - 1 = 1, " ocorrência", " ocorrências" ) )
+VAR _ofmax = MAXX ( ALL ( 'Ocorrencias'[Dt_Ocorrencia_Completa] ), 'Ocorrencias'[Dt_Ocorrencia_Completa] )
+VAR _dia = DATE ( YEAR ( _t ), MONTH ( _t ), DAY ( _t ) )
+VAR _temReg = CALCULATE ( COUNTROWS ( 'Ocorrencias' ), 'Ocorrencias'[Cd_Forno] = _f ) > 0
+VAR _ambig =
+    CALCULATE (
+        COUNTROWS ( 'Ocorrencias' ),
+        'Ocorrencias'[Cd_Forno] = _f,
+        'Ocorrencias'[Dt_Ocorrencia] >= _dia,
+        'Ocorrencias'[Dt_Ocorrencia] < _dia + 1,
+        'Ocorrencias'[Hr_Ocorrencia] = BLANK (),
+        NOT ( 'Ocorrencias'[Lado_Corrigido] IN _outros )
+    ) > 0
+RETURN
+    IF (
+        ISBLANK ( _v ), BLANK (),
+        IF (
+            NOT _umForno, "selecione 1 forno",
+            SWITCH (
+                TRUE (),
+                _n > 0, MAXX ( _prim, [@tipo] ) & " em " & FORMAT ( _dt1, "dd/MM/yy HH:mm" ) & " (+" & _int & ")" & _obs & _mais,
+                NOT _temReg, "Não verificável: forno sem registros na base de ocorrências",
+                _ambig, "Não verificável: ocorrência no mesmo dia sem horário",
+                _ofmax <= _t, "Não verificável: base sem registros depois de " & FORMAT ( _ofmax, "dd/MM/yy HH:mm" ),
+                NOT ISBLANK ( _tn ) && _tn <= _ofmax, "Sem registro até a medição seguinte (" & FORMAT ( _tn, "dd/MM/yy HH:mm" ) & ")",
+                "Sem registro até " & FORMAT ( _ofmax, "dd/MM/yy HH:mm" ) & " (último registro da base)"
+            )
+        )
+    )
+
+Ocorrências sem Horário =
+VAR _fornos = VALUES ( 'TemperaturaCarcaca'[Forno] )
+VAR _ini = MIN ( 'TemperaturaCarcaca'[Dt_Medicao] )
+RETURN
+    CALCULATE (
+        COUNTROWS ( 'Ocorrencias' ),
+        KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+        KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _ini - 1 ),
+        KEEPFILTERS ( 'Ocorrencias'[Hr_Ocorrencia] = BLANK () )
+    ) + 0
+
+Ocorrências com Lado Fora do Padrão =
+VAR _fornos = VALUES ( 'TemperaturaCarcaca'[Forno] )
+VAR _ini = MIN ( 'TemperaturaCarcaca'[Dt_Medicao] )
+RETURN
+    CALCULATE (
+        COUNTROWS ( 'Ocorrencias' ),
+        KEEPFILTERS ( TREATAS ( _fornos, 'Ocorrencias'[Cd_Forno] ) ),
+        KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia_Completa] >= _ini ),
+        KEEPFILTERS ( NOT ( 'Ocorrencias'[Lado_Corrigido] IN { "Lateral Interna", "Lateral Externa", "Cab. A", "Cab. B", "Sem Reporte" } ) )
+    ) + 0
+
+// ===== Tabela: Mapa_Salas =====
+
+Mapa Dias =
+SELECTEDVALUE ( 'Mapa_Periodo'[Dias], 30 )
+
+Mapa Hoje =
+VAR _agora = UTCNOW () - 3 / 24
+RETURN
+    DATE ( YEAR ( _agora ), MONTH ( _agora ), DAY ( _agora ) )
+
+Mapa Início =
+[Mapa Hoje] - [Mapa Dias] + 1
+
+Mapa Layout JSON =
+VAR _f = SELECTEDVALUE ( 'Grupos'[Forno] )
+VAR _primeiro =
+    CALCULATE ( MIN ( 'Grupos'[Forno] ), ALLSELECTED ( 'Grupos'[Forno] ) )
+RETURN
+    IF (
+        NOT ISBLANK ( _f ) && _f = _primeiro,
+        VAR _zonas =
+            CONCATENATEX (
+                ALLNOBLANKROW ( 'Zonas_Carcaca' ),
+                'Zonas_Carcaca'[Zona],
+                ",",
+                'Zonas_Carcaca'[Ordem], ASC
+            )
+        VAR _predios =
+            CONCATENATEX (
+                ALL ( 'Mapa_Salas' ),
+                "{""s"":""" & 'Mapa_Salas'[Sala]
+                    & """,""pr"":""" & 'Mapa_Salas'[Predio]
+                    & """,""t"":""" & 'Mapa_Salas'[Tipo]
+                    & """,""i"":" & FORMAT ( 'Mapa_Salas'[Forno_Ini], "0" )
+                    & ",""f"":" & FORMAT ( 'Mapa_Salas'[Forno_Fim], "0" )
+                    & ",""x"":" & FORMAT ( 'Mapa_Salas'[Inicio_X_m] * 100, "0" )
+                    & ",""y"":" & FORMAT ( 'Mapa_Salas'[Inicio_Y_m] * 100, "0" )
+                    & ",""a"":" & FORMAT ( 'Mapa_Salas'[Angulo_graus] * 10, "0" )
+                    & ",""cp"":" & FORMAT ( 'Mapa_Salas'[Comprimento_m] * 100, "0" )
+                    & ",""lg"":" & FORMAT ( 'Mapa_Salas'[Largura_Galpao_m] * 100, "0" )
+                    & ",""ps"":" & FORMAT ( 'Mapa_Salas'[Passo_m] * 100, "0" )
+                    & ",""cr"":" & FORMAT ( 'Mapa_Salas'[Corredor_m] * 100, "0" )
+                    & ",""fl"":" & FORMAT ( 'Mapa_Salas'[Forno_Largura_m] * 100, "0" )
+                    & ",""fc"":" & FORMAT ( 'Mapa_Salas'[Forno_Comprimento_m] * 100, "0" )
+                    & ",""mg"":" & FORMAT ( 'Mapa_Salas'[Margem_m] * 100, "0" )
+                    & ",""vg"":" & FORMAT ( 'Mapa_Salas'[Fornos_por_Bloco], "0" )
+                    & ",""vv"":" & FORMAT ( 'Mapa_Salas'[Passagem_m] * 100, "0" )
+                    & ",""co"":" & FORMAT ( 'Mapa_Salas'[Cota_m] * 100, "0" )
+                    & ",""nu"":""" & 'Mapa_Salas'[Numeracao] & """}",
+                ",",
+                'Mapa_Salas'[Ordem], ASC
+            )
+        RETURN
+            "{""v"":1,""per"":""" & SELECTEDVALUE ( 'Mapa_Periodo'[Periodo], "30 dias" )
+                & """,""z"":""" & _zonas & """,""b"":[" & _predios & "]}"
+    )
+
+Mapa Sala =
+VAR _f = SELECTEDVALUE ( 'Grupos'[Forno] )
+RETURN
+    IF (
+        NOT ISBLANK ( _f ),
+        MAXX (
+            FILTER (
+                ALL ( 'Mapa_Salas' ),
+                NOT CONTAINSSTRING ( 'Mapa_Salas'[Tipo], "Contexto" )
+                    && _f >= 'Mapa_Salas'[Forno_Ini]
+                    && _f <= 'Mapa_Salas'[Forno_Fim]
+            ),
+            'Mapa_Salas'[Sala]
+        )
+    )
+
+Mapa Temp Máx (°C) =
+VAR _ini = [Mapa Início]
+RETURN
+    CALCULATE ( [Temp Máx (°C)], KEEPFILTERS ( 'TemperaturaCarcaca'[Dt_Medicao] >= _ini ) )
+
+Mapa Zona da Máx =
+VAR _ini = [Mapa Início]
+RETURN
+    CALCULATE ( [Txt Local da Máx], KEEPFILTERS ( 'TemperaturaCarcaca'[Dt_Medicao] >= _ini ) )
+
+Mapa Medições ≥ 250 °C =
+VAR _ini = [Mapa Início]
+VAR _tem = NOT ISBLANK ( [Mapa Temp Máx (°C)] )
+RETURN
+    IF ( _tem, CALCULATE ( [Medições ≥ 250 °C], KEEPFILTERS ( 'TemperaturaCarcaca'[Dt_Medicao] >= _ini ) ) + 0 )
+
+Mapa Tendência (°C) =
+VAR _ini = [Mapa Início]
+VAR _meio = _ini + [Mapa Dias] / 2
+VAR _m1 =
+    CALCULATE (
+        [Temp Máx (°C)],
+        KEEPFILTERS ( 'TemperaturaCarcaca'[Dt_Medicao] >= _ini && 'TemperaturaCarcaca'[Dt_Medicao] < _meio )
+    )
+VAR _m2 =
+    CALCULATE ( [Temp Máx (°C)], KEEPFILTERS ( 'TemperaturaCarcaca'[Dt_Medicao] >= _meio ) )
+RETURN
+    IF ( NOT ISBLANK ( _m1 ) && NOT ISBLANK ( _m2 ), _m2 - _m1 )
+
+Mapa Vazamentos no Período =
+VAR _ini = [Mapa Início]
+RETURN
+    CALCULATE (
+        COUNTROWS ( 'Ocorrencias' ),
+        KEEPFILTERS ( 'Ocorrencias'[Ds_Ocorrencia] = "Vazou" ),
+        KEEPFILTERS ( 'Ocorrencias'[Exclusao_Repartida] = 0 ),
+        KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia] >= _ini )
+    ) + 0
+
+Mapa Vazamentos Hoje =
+VAR _hoje = [Mapa Hoje]
+RETURN
+    CALCULATE (
+        COUNTROWS ( 'Ocorrencias' ),
+        KEEPFILTERS ( 'Ocorrencias'[Ds_Ocorrencia] = "Vazou" ),
+        KEEPFILTERS ( 'Ocorrencias'[Exclusao_Repartida] = 0 ),
+        KEEPFILTERS ( 'Ocorrencias'[Dt_Ocorrencia] >= _hoje )
+    )
+
+Mapa Último Vazamento =
+VAR _d = SELECTEDVALUE ( 'Consolidado'[MaxVazamento] )
+RETURN
+    IF ( NOT ISBLANK ( _d ), FORMAT ( _d, "dd/MM/yyyy" ) )
+
+Mapa Status Vazamento =
+SELECTEDVALUE ( 'Consolidado'[Nome_Status] )
+
+Mapa Vaz. desde Partida/Anel =
+SELECTEDVALUE ( 'Consolidado'[Qtd_Vazamentos_Pos_PartidaeAnel] )
+
+Mapa Situação =
+SELECTEDVALUE ( 'Consolidado'[Status_Ligada] )
+
+Mapa Zonas (texto) =
+VAR _ini = [Mapa Início]
+RETURN
+    IF (
+        NOT ISBLANK ( [Mapa Temp Máx (°C)] ),
+        CONCATENATEX (
+            ALLNOBLANKROW ( 'Zonas_Carcaca' ),
+            VAR _v =
+                CALCULATE (
+                    MAX ( 'TemperaturaCarcaca'[Temp_Grafico] ),
+                    KEEPFILTERS ( 'TemperaturaCarcaca'[Dt_Medicao] >= _ini )
+                )
+            RETURN
+                IF (
+                    ISBLANK ( _v ),
+                    "",
+                    IF ( _v = INT ( _v ), FORMAT ( _v, "0" ), SUBSTITUTE ( FORMAT ( _v, "0.0" ), ",", "." ) )
+                ),
+            ",",
+            'Zonas_Carcaca'[Ordem], ASC
+        )
+    )
+
+Mapa Txt Forno em Foco =
+VAR _n = COUNTROWS ( VALUES ( 'Grupos'[Forno] ) )
+VAR _nbsp = UNICHAR ( 160 )
+RETURN
+    IF (
+        ISFILTERED ( 'Grupos'[Forno] ) && _n >= 1,
+        IF (
+            _n = 1,
+            "Forno" & _nbsp & SELECTEDVALUE ( 'Grupos'[Forno] ) & " em" & _nbsp & "foco",
+            FORMAT ( _n, "0" ) & " fornos em" & _nbsp & "foco"
+        ),
+        ""
+    )

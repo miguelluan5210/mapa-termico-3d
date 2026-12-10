@@ -1,0 +1,206 @@
+@azul: #1c7ed6;
+@marinho: #11163d;
+@cinza: #5f6680;
+@borda: #e3e7ef;
+@fundo: rgba(255, 255, 255, 0.94);
+@sombra: 0 4px 18px rgba(17, 22, 61, 0.13);
+
+.mf-raiz {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", wf_segoe-ui_normal, helvetica, arial, sans-serif;
+    color: @marinho;
+    background: linear-gradient(180deg, #a9c9e6 0%, #cfe0ee 42%, #e6eef3 100%);
+    user-select: none;
+    font-size: 11px;
+
+    button, select, input { font-family: inherit; }
+}
+
+.mf-palco { position: absolute; inset: 0; }
+.mf-canvas3d { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+.mf-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+.mf-caixa() {
+    background: @fundo;
+    border: 1px solid @borda;
+    border-radius: 10px;
+    box-shadow: @sombra;
+}
+
+// ---------- barra ----------
+.mf-barra {
+    .mf-caixa();
+    position: absolute; left: 8px; right: 8px; top: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 6px 10px;
+    z-index: 10;
+}
+.mf-barra-grp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mf-barra-esq { display: flex; flex-direction: column; min-width: 0; }
+.mf-voltar {
+    width: 30px; height: 30px; flex: none; border-radius: 8px; border: 1px solid #d0d7e2; background: #fff;
+    color: #000064; font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; padding: 0;
+    &:hover { background: #eef3fb; border-color: @azul; }
+}
+.mf-titulo { font-size: 13px; font-weight: 700; color: #000064; white-space: nowrap; }
+.mf-migalha { display: flex; gap: 5px; align-items: center; font-size: 11px; color: @cinza; white-space: nowrap; overflow: hidden; }
+.mf-mig-link { color: @azul; cursor: pointer; &:hover { text-decoration: underline; } }
+.mf-mig-atual { font-weight: 600; color: @marinho; }
+.mf-mig-sep { color: #adb5bd; }
+.mf-barra-dir { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.mf-campo { display: flex; align-items: center; gap: 5px; }
+.mf-campo-rot { color: @cinza; font-weight: 600; }
+.mf-select, .mf-input {
+    height: 26px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; color: @marinho;
+    padding: 0 6px; font-size: 11px; outline: none;
+    &:focus { border-color: @azul; box-shadow: 0 0 0 2px rgba(28, 126, 214, 0.18); }
+}
+.mf-select { max-width: 190px; }
+.mf-input { width: 78px; }
+.mf-busca { display: flex; gap: 4px; }
+.mf-btn {
+    height: 26px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; color: @marinho;
+    padding: 0 9px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    &:hover { border-color: @azul; color: @azul; }
+}
+.mf-btn.ativo { background: #e7f5ff; border-color: @azul; color: @azul; }
+.mf-btn-azul { background: @azul; border-color: @azul; color: #fff; &:hover { background: #1971c2; color: #fff; } }
+.mf-btn-grande { height: 30px; padding: 0 12px; }
+.mf-seg { display: flex; border: 1px solid #ced4da; border-radius: 6px; overflow: hidden; }
+.mf-seg-btn {
+    height: 24px; border: none; background: #fff; color: @cinza; padding: 0 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+    &.ativo { background: #000064; color: #fff; }
+}
+
+// ---------- atalhos de sala ----------
+.mf-chips { position: absolute; left: 8px; right: 290px; top: 58px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 9; }
+.mf-chip {
+    .mf-caixa();
+    border-radius: 14px; height: 24px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: @marinho; cursor: pointer; box-shadow: 0 2px 8px rgba(17, 22, 61, 0.1);
+    &:hover { border-color: @azul; }
+    &.ativo { background: #000064; color: #fff; border-color: #000064; }
+}
+.mf-chip-badge { background: #e03131; color: #fff; border-radius: 9px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+
+// ---------- painel lateral ----------
+.mf-painel {
+    .mf-caixa();
+    position: absolute; right: 8px; top: 58px; bottom: 150px; width: 270px;
+    padding: 10px 12px; overflow-y: auto; z-index: 9;
+}
+.mf-card-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.mf-card-tit { font-size: 16px; font-weight: 700; color: #000064; line-height: 1.15; }
+.mf-card-sub { color: @cinza; font-size: 11px; margin-top: 2px; }
+.mf-x { border: none; background: #f1f3f5; color: @cinza; width: 24px; height: 24px; border-radius: 12px; cursor: pointer; flex: none; &:hover { background: #e9ecef; color: @marinho; } }
+.mf-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.mf-kpi { background: #f8f9fb; border: 1px solid #eef0f4; border-radius: 8px; padding: 6px 8px; }
+.mf-kpi-v { font-size: 17px; font-weight: 700; color: #000064; }
+.mf-kpi-r { font-size: 10px; color: @cinza; line-height: 1.2; }
+.mf-sec { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: @cinza; margin: 10px 0 5px; }
+.mf-lista { display: flex; flex-direction: column; gap: 4px; }
+.mf-item {
+    display: flex; align-items: center; gap: 8px; text-align: left; width: 100%;
+    border: 1px solid #eef0f4; background: #fff; border-radius: 8px; padding: 5px 8px; cursor: pointer; color: @marinho;
+    &:hover { border-color: @azul; background: #f3f8fd; }
+}
+.mf-item-tx { display: flex; flex-direction: column; min-width: 0; b { font-size: 11px; } }
+.mf-item-sub { font-size: 10px; color: @cinza; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mf-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.mf-vazio { color: @cinza; font-size: 11px; padding: 6px 2px; }
+.mf-dest { display: flex; gap: 10px; align-items: center; background: #f8f9fb; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.mf-dest-chip { width: 14px; align-self: stretch; border-radius: 4px; flex: none; }
+.mf-dest-v { font-size: 22px; font-weight: 700; color: #000064; line-height: 1.1; }
+.mf-dest-r { font-size: 10px; color: @cinza; }
+.mf-dest-z { font-size: 11px; color: @marinho; margin-top: 2px; font-weight: 600; }
+.mf-grid { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; }
+.mf-g-r { color: @cinza; font-size: 11px; }
+.mf-g-v { font-size: 11px; font-weight: 600; text-align: right; &.forte { color: #c92a2a; } }
+.mf-termico { display: block; margin: 2px auto 0; }
+.mf-viz { display: flex; flex-wrap: wrap; gap: 4px; }
+.mf-viz-chip {
+    display: flex; align-items: center; gap: 4px; border: 1px solid #eef0f4; background: #fff; border-radius: 12px;
+    padding: 2px 7px; font-size: 10px; cursor: pointer; color: @marinho;
+    &:hover { border-color: @azul; }
+}
+.mf-acoes { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.mf-dica { color: @cinza; font-size: 10px; margin-top: 6px; }
+
+// ---------- legenda ----------
+.mf-legenda {
+    .mf-caixa();
+    position: absolute; left: 8px; top: 92px; width: 220px; max-height: 46%; overflow-y: auto;
+    padding: 8px 10px; z-index: 8;
+}
+.mf-leg-tit { font-weight: 700; font-size: 12px; color: #000064; }
+.mf-leg-desc { color: @cinza; font-size: 10px; margin: 2px 0 6px; line-height: 1.3; }
+.mf-leg-linha { display: flex; align-items: center; gap: 6px; line-height: 18px; &.zero { opacity: 0.55; } }
+.mf-leg-cor { width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.mf-leg-rot { flex: 1; }
+.mf-leg-n { font-size: 11px; }
+
+// ---------- minimapa ----------
+.mf-mini {
+    .mf-caixa();
+    position: absolute; right: 8px; bottom: 8px; width: 270px; height: 134px; overflow: hidden; z-index: 9;
+    padding: 0;
+}
+.mf-mini-cv { display: block; cursor: crosshair; }
+
+// ---------- faixa da sala ----------
+.mf-faixa {
+    .mf-caixa();
+    position: absolute; left: 8px; right: 286px; bottom: 8px; max-height: 136px; overflow-y: auto;
+    padding: 5px 8px 6px; z-index: 9;
+}
+.mf-faixa-tit { font-size: 10px; color: @cinza; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mf-faixa-cv { display: block; }
+
+// ---------- avisos ----------
+.mf-aviso {
+    position: absolute; left: 50%; transform: translateX(-50%); top: 92px; z-index: 8;
+    background: #fff3bf; border: 1px solid #ffe066; color: #7c5b00; border-radius: 8px; padding: 4px 10px; font-size: 10px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    &:hover { background: #ffec99; }
+}
+.mf-aviso.abaixo { top: 126px; }
+.mf-alerta-vaz {
+    position: absolute; left: 50%; transform: translateX(-50%); top: 90px; z-index: 9; max-width: calc(100% - 600px); min-width: 260px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    background: #fff5f5; border: 1px solid #ff8787; border-left: 4px solid #e03131; color: #a51111;
+    border-radius: 8px; padding: 5px 30px 5px 10px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px rgba(224, 49, 49, 0.18);
+}
+.mf-alerta-vaz-tit { margin-right: 2px; }
+.mf-alerta-vaz-forno {
+    border: 1px solid #ffa8a8; background: #fff; color: #c92a2a; border-radius: 10px; padding: 1px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
+    &:hover { background: #e03131; color: #fff; border-color: #e03131; }
+}
+.mf-alerta-vaz-mais { font-size: 10px; color: #c92a2a; }
+.mf-alerta-vaz-x {
+    position: absolute; right: 6px; top: 3px; border: 0; background: transparent; color: #c92a2a; font-size: 15px; font-weight: 700; cursor: pointer; line-height: 1;
+}
+.mf-toast {
+    position: absolute; left: 50%; top: 96px; transform: translate(-50%, -8px); z-index: 20; opacity: 0; pointer-events: none;
+    background: @marinho; color: #fff; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+    transition: opacity 0.2s, transform 0.2s;
+    &.vis { opacity: 0.95; transform: translate(-50%, 0); }
+}
+.mf-msg {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 24px; font-size: 13px; color: @cinza; background: rgba(255, 255, 255, 0.7); z-index: 30;
+}
+
+// ---------- tela pequena ----------
+.mf-raiz.compacto {
+    .mf-titulo { display: none; }
+    .mf-painel { width: 214px; }
+    .mf-mini { width: 214px; height: 110px; }
+    .mf-painel { bottom: 126px; }
+    .mf-faixa { right: 230px; }
+    .mf-chips { right: 230px; }
+    .mf-legenda { width: 180px; }
+    .mf-select { max-width: 130px; }
+}
