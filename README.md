@@ -7,6 +7,8 @@ Monitoramento da temperatura de carcaça dos fornos de uma planta industrial no 
 
 > Versão de portfólio. Essas páginas fazem parte de um dashboard maior da área; aqui está só o que eu desenvolvi. Nas imagens, nomes de áreas, números, datas e a marca da empresa foram borrados.
 
+**In English:** Furnace shell temperature monitoring in Power BI. I built a thermal map of the shell zones as a DAX measure that renders SVG, and a custom 3D visual (TypeScript, Three.js/WebGL) that draws the plant and drills down from the plant to each furnace. Portfolio version: names, data sources and data were replaced or removed.
+
 ![Planta inteira no mapa 3D](assets/screenshots/01-planta.png)
 
 
