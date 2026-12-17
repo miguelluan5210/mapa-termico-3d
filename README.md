@@ -130,7 +130,9 @@ Mais em [`docs/desenvolvimento.md`](docs/desenvolvimento.md).
 ├── src/                      código anonimizado (veja src/README.md)
 │   ├── powerbi/              medidas e colunas DAX e consulta Power Query
 │   └── visual-3d/            código-fonte do custom visual (TypeScript + Three.js)
-├── assets/screenshots/       telas do relatório (dados fictícios ou borrados)
+├── assets/
+│   ├── screenshots/          telas do relatório (dados fictícios ou borrados)
+│   └── social-preview.png    capa do repositório
 └── docs/
     ├── arquitetura.md
     └── desenvolvimento.md
