@@ -5,7 +5,7 @@ Monitoramento da temperatura de carcaça dos fornos de uma planta industrial no 
 - as páginas de **Temperatura de Carcaça** e **Forno em detalhe**, com um mapa térmico das zonas da carcaça feito como medida DAX que gera SVG;
 - o **Mapa das Salas**, um **custom visual 3D** (Three.js/WebGL) que desenha a planta e os fornos e permite navegar da planta até um forno.
 
-> Versão de portfólio. Essas páginas fazem parte de um dashboard maior da área; aqui está só o que eu desenvolvi. Nas imagens, a marca da empresa, os nomes das salas, a numeração dos fornos e alguns números foram borrados.
+> Versão de portfólio. Essas páginas fazem parte de um dashboard maior da área; aqui está só o que eu desenvolvi. Nas imagens, a marca da empresa, os nomes das salas, a numeração dos fornos e alguns números e datas foram borrados.
 
 **In English:** Furnace shell temperature monitoring in Power BI. I built a thermal map of the shell zones as a DAX measure that renders SVG, and a custom 3D visual (TypeScript, Three.js/WebGL) that draws the plant and drills down from the plant to each furnace. Portfolio version: names, data sources and data were replaced or removed.
 
@@ -131,9 +131,11 @@ Mais em [`docs/desenvolvimento.md`](docs/desenvolvimento.md).
 │   ├── powerbi/              medidas e colunas DAX e consulta Power Query
 │   └── visual-3d/            código-fonte do custom visual (TypeScript + Three.js)
 ├── assets/screenshots/       telas do relatório (borradas)
-└── docs/
-    ├── arquitetura.md
-    └── desenvolvimento.md
+├── docs/
+│   ├── arquitetura.md
+│   └── desenvolvimento.md
+└── examples/
+    └── layout_ficticio.json  exemplo fictício do layout que o visual lê
 ```
 
 O arquivo do Power BI não está aqui, porque pertence à empresa e o dashboard tem outras páginas que não são minhas. Em `src/` estão só as partes que eu fiz: as medidas, colunas e consultas da temperatura de carcaça e do mapa das salas, e o código-fonte do visual 3D, com conexões e nomes trocados por valores genéricos.
