@@ -5,7 +5,7 @@ Monitoramento da temperatura de carcaça dos fornos de uma planta industrial no 
 - as páginas de **Temperatura de Carcaça** e **Forno em detalhe**, com um mapa térmico das zonas da carcaça feito como medida DAX que gera SVG;
 - o **Mapa das Salas**, um **custom visual 3D** (Three.js/WebGL) que desenha a planta e os fornos e permite navegar da planta até um forno.
 
-> Versão de portfólio. Essas páginas fazem parte de um dashboard maior da área; aqui está só o que eu desenvolvi. Nas imagens, nomes de áreas, números, datas e a marca da empresa foram borrados.
+> Versão de portfólio. Essas páginas fazem parte de um dashboard maior da área; aqui está só o que eu desenvolvi. Nas telas do mapa 3D, o layout e os dados são fictícios; na tela do forno em detalhe, nomes, números, datas e a marca da empresa foram borrados.
 
 **In English:** Furnace shell temperature monitoring in Power BI. I built a thermal map of the shell zones as a DAX measure that renders SVG, and a custom 3D visual (TypeScript, Three.js/WebGL) that draws the plant and drills down from the plant to each furnace. Portfolio version: names, data sources and data were replaced or removed.
 
@@ -57,7 +57,9 @@ O visual funciona em três níveis: **planta → galpão → forno**.
 
 **Navegação e recursos:**
 - vista 3D ou de topo, rótulos liga/desliga, busca por número do forno;
-- "raio X" do galpão: o telhado fica transparente quando entra no galpão;
+- a planta tem as fachadas, chaminés, filtros, silos, passagens e rampas de entrada dos galpões, pra quem conhece a área se localizar rápido;
+- "raio X" do galpão: quando entra num galpão, a estrutura dele some pra mostrar os fornos e os outros galpões ficam transparentes;
+- vão entre os fornos na altura de cada entrada, onde os veículos passam;
 - fileira de fornos na parte de baixo, com a cor de cada um; clicar leva até o forno;
 - minimapa com a posição da câmera;
 - painel lateral com o resumo do nível atual e a lista de atenção ordenada pela análise;
@@ -102,6 +104,8 @@ Mais em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 **5. Mesmas faixas em todo lugar.** As faixas de cor do visual 3D (< 250, ≥ 250, ≥ 300 °C e sem medição) são as mesmas da página de Temperatura de Carcaça. Quem vê um forno vermelho no mapa encontra o mesmo vermelho na página de detalhe.
 
+**6. Desenho separado da medida.** No mapa, o vão das entradas é mais largo que no cadastro, pra dar pra ver de longe. A análise de vizinhança continua usando a distância do cadastro, então o desenho não muda nenhum resultado.
+
 Mais em [`docs/desenvolvimento.md`](docs/desenvolvimento.md).
 
 ## Tecnologias
@@ -115,7 +119,7 @@ Mais em [`docs/desenvolvimento.md`](docs/desenvolvimento.md).
 
 ## Limitações conhecidas
 
-- O layout dos galpões é aproximado (fotos aéreas e croqui), não um levantamento topográfico.
+- O layout dos galpões é aproximado (fotos aéreas e croqui), não um levantamento topográfico. A posição das entradas e a largura dos vãos também são aproximadas.
 - O visual depende de WebGL, então precisa de um navegador ou Power BI Desktop com suporte a ele.
 - O mapa térmico em SVG é uma medida grande. Mudar a disposição das zonas exige editar a tabela de zonas e a medida juntas.
 
@@ -126,7 +130,7 @@ Mais em [`docs/desenvolvimento.md`](docs/desenvolvimento.md).
 ├── src/                      código anonimizado (veja src/README.md)
 │   ├── powerbi/              medidas e colunas DAX e consulta Power Query
 │   └── visual-3d/            código-fonte do custom visual (TypeScript + Three.js)
-├── assets/screenshots/       telas do relatório (borradas)
+├── assets/screenshots/       telas do relatório (dados fictícios ou borrados)
 └── docs/
     ├── arquitetura.md
     └── desenvolvimento.md

@@ -23,6 +23,7 @@ Código-fonte do custom visual do Mapa das Salas (TypeScript + Three.js).
 
 - `src/visual.ts`: entrada do visual: lê os dados do Power BI, filtros, seleção e drill-through
 - `src/cena.ts`: cena 3D: galpões, fornos, câmera, cliques, animações e render sob demanda
+- `src/fabrica.ts`: parte externa dos galpões: fachada, chaminés, filtros, silos, passagens e rampas
 - `src/layout.ts`: lê o JSON de layout que vem do DAX e calcula a posição de cada forno
 - `src/analise.ts`: as análises do mapa e as cores e faixas de cada uma
 - `src/ui.ts`: painéis em HTML: legenda, painel do forno, busca e fileira de fornos

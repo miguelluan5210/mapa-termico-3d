@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Planta, Predio, cantosPredio, limitesPlanta, pontoPredio, Limites, sForno } from "./layout";
 import { montarCenario, toon, contorno } from "./cenario";
+import { ESC_ALT, ESC_LARG, Fabrica } from "./fabrica";
 import { Forno } from "./analise";
 
 export interface EventosCena {
@@ -36,6 +37,7 @@ interface PredioObj {
     p: Predio;
     grupo: THREE.Group;
     casca: THREE.Mesh[];
+    fachada: THREE.Mesh[];   // some por completo no raio X
     contorno: THREE.LineSegments;
     alvoClique: THREE.Mesh;
     texCanvas: HTMLCanvasElement | null;
@@ -80,6 +82,7 @@ export class Cena {
     private extrasRaioX = new Map<number, THREE.Object3D[]>();
     private refazerVista: (() => void) | null = null;
     private ceu: THREE.Mesh;
+    private fabrica: Fabrica | null = null;
 
     private renderPendente = false;
     private voo: Voo | null = null;
@@ -195,6 +198,7 @@ export class Cena {
     }
 
     private limparTudo(): void {
+        if (this.fabrica) { this.fabrica.destruir(o => this.descartar(o)); this.fabrica = null; }
         this.descartar(this.grpTerreno); this.grpTerreno.clear();
         this.descartar(this.grpPredios); this.grpPredios.clear();
         this.predios = [];
@@ -227,6 +231,7 @@ export class Cena {
         }
         for (const p of planta.predios) this.predios.push(this.montarPredio(p, op));
         for (const po of this.predios) for (const o of this.extrasRaioX.get(po.p.id) || []) po.casca.push(o as THREE.Mesh);
+        this.fabrica = new Fabrica(this.scene, this.grpTerreno, this.predios, planta, this.extrasRaioX, this.alturaTerreno);
         this.atualizarSombra();
     }
 
@@ -252,7 +257,7 @@ export class Cena {
         const mat = (cor: string, extra: THREE.MeshToonMaterialParameters = {}) => toon(cor, { transparent: true, opacity: 1, ...extra });
 
         const po: PredioObj = {
-            p, grupo: g, casca, contorno: null, alvoClique: null, texCanvas: null, tex: null,
+            p, grupo: g, casca, fachada: [], contorno: null, alvoClique: null, texCanvas: null, tex: null,
             detalhe: new THREE.Group(), corpo: null, borda: null, hit: null, mapa: [], slots: [],
             raioX: 0, alvoRaioX: 0, alturaTopo: ALT_PAREDE, zonas: null
         };
@@ -260,7 +265,7 @@ export class Cena {
         if (p.contexto) {
             this.montarContexto(p, g, mat, box);
             const hp = p.baixo ? 11 : ALT_PAREDE;
-            po.alturaTopo = /^sf/i.test(p.sala) ? hp + (p.largura / 2 + 0.6) * TAN_TELHADO + 4.8 : /pasta/i.test(p.sala) ? 14 : (p.baixo ? 10 : 12.5) + 3;
+            po.alturaTopo = /^s0/i.test(p.sala) ? hp + (p.largura / 2 + 0.6) * TAN_TELHADO + 4.8 : /pasta/i.test(p.sala) ? 14 : (p.baixo ? 10 : 12.5) + 3;
             po.contorno = new THREE.LineSegments();
             po.alvoClique = new THREE.Mesh();
             return po;
@@ -381,7 +386,7 @@ export class Cena {
         const larg = p.largura, comp = p.comp;
         const add = (m: THREE.Mesh, x: number, y: number, z: number) => { m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
         if (/pasta/i.test(p.sala)) { this.montarSalaPasta(p, add, mat, box); return; }
-        if (/^sf/i.test(p.sala)) {
+        if (/^s0/i.test(p.sala)) {
             const H = p.baixo ? 11 : ALT_PAREDE;
             add(new THREE.Mesh(box(larg, H, comp), mat("#c9d0d8")), 0, H / 2, comp / 2);
             add(new THREE.Mesh(box(0.5, Math.min(4, H * 0.2), comp * 0.97), mat("#7f8d9c")), larg / 2, H * 0.62, comp / 2);
@@ -418,7 +423,7 @@ export class Cena {
     }
 
     // sala pasta (vista de cima igual a foto): z = ao longo do predio (0 = ponta longe da portaria), x = largura.
-    // ~58% do comprimento = deposito de briquetes de pasta anodica (montes pretos de piche + coque entre muros);
+    // ~58% do comprimento = deposito de briquetes de pasta (montes pretos de piche + coque entre muros);
     // resto = fabrica: torre alta (refinaria vertical), predio anexo, 2 tanques de coque, tanques de piche mais baixos,
     // tubos e a correia que sobe do deposito pra torre
     private montarSalaPasta(p: Predio, add: (m: THREE.Mesh, x: number, y: number, z: number) => THREE.Mesh,
@@ -616,6 +621,10 @@ export class Cena {
 
     private aplicarRaioX(): boolean {
         let mudando = false;
+        // com uma sala aberta, as outras ficam quase transparentes
+        const salas = this.predios.filter(po => !po.p.contexto);
+        const aberta = salas.some(po => po.alvoRaioX > 0.5) && salas.some(po => po.alvoRaioX < 0.5);
+        if (this.fabrica) this.fabrica.abrir(aberta);
         for (const po of this.predios) {
             if (po.p.contexto) continue;
             if (Math.abs(po.raioX - po.alvoRaioX) > 0.001) {
@@ -623,11 +632,17 @@ export class Cena {
                 mudando = true;
             } else po.raioX = po.alvoRaioX;
             const k = po.raioX;
+            const fraco = aberta && po.alvoRaioX < 0.5 ? 0.1 : 1;
             for (const m of po.casca) {
                 const mt = m.material as THREE.MeshStandardMaterial;
-                mt.opacity = 1 - 0.9 * k;
-                mt.depthWrite = k < 0.5;
-                m.castShadow = k < 0.5;
+                mt.opacity = (1 - 0.9 * k) * fraco;
+                mt.depthWrite = m.castShadow = k < 0.5 && fraco === 1;
+            }
+            for (const m of po.fachada) {
+                const mt = m.material as THREE.MeshToonMaterial;
+                mt.opacity = (1 - k) * fraco;
+                m.visible = mt.opacity > 0.02;
+                mt.depthWrite = m.castShadow = mt.opacity > 0.5;
             }
             const cm = po.contorno.material as THREE.LineBasicMaterial;
             cm.opacity = k;
@@ -648,7 +663,7 @@ export class Cena {
             const h = (info.po.detalhe.userData.alturaForno as number) * 1.04;
             this.contornoHover.position.copy(this.localParaMundo(info.po, info.cx, 0, info.cz));
             this.contornoHover.rotation.set(0, info.po.grupo.rotation.y, 0);
-            this.contornoHover.scale.set(p.fornoLarg * 1.15, h, p.fornoComp * 1.1);
+            this.contornoHover.scale.set(p.fornoLarg * 1.15 * ESC_LARG, h, p.fornoComp * 1.1);
             this.contornoHover.visible = true;
         }
         this.pedirRender();
@@ -664,7 +679,7 @@ export class Cena {
             const p = po.p;
             this.predioHover.position.copy(this.localParaMundo(po, 0, 0, 0));
             this.predioHover.rotation.set(0, po.grupo.rotation.y, 0);
-            this.predioHover.scale.set(p.largura + 1.5, po.alturaTopo + 1, p.comp + 1.5);
+            this.predioHover.scale.set(p.largura * ESC_LARG + 1.5, po.alturaTopo + 1, p.comp + 1.5);
             // a caixa de contorno esta centrada em x e com base em y=0: desloca pro meio do comprimento
             const meio = this.localParaMundo(po, 0, 0, p.comp / 2);
             this.predioHover.position.copy(meio);
@@ -770,7 +785,7 @@ export class Cena {
             x = sInt * W / 2 - sInt * (slot + 0.5) * (W / 7);
             zz = (mCab[1] === "a" ? -1 : 1) * (L / 2 + 0.4);
         } else return null;
-        return this.localParaMundo(info.po, info.cx + x, hC * 0.5, info.cz + zz);
+        return this.localParaMundo(info.po, info.cx + x, hC * 0.5 / ESC_ALT, info.cz + zz);
     }
 
     private localParaMundo(po: PredioObj, x: number, y: number, z: number): THREE.Vector3 {
@@ -782,7 +797,7 @@ export class Cena {
     public centroForno(i: number, topo = true): THREE.Vector3 | null {
         const info = this.posFornoPredio.get(i);
         if (!info) return null;
-        const h = topo ? (info.po.detalhe.userData.alturaForno as number) : 0;
+        const h = topo ? (info.po.detalhe.userData.alturaForno as number) / ESC_ALT : 0;
         return this.localParaMundo(info.po, info.cx, h, info.cz);
     }
 
@@ -885,7 +900,7 @@ export class Cena {
             alvo.y = 0;
         }
         const dir = this.topo ? new THREE.Vector3(0, 1, 0.0001).normalize() : this.direcaoVista(22);
-        this.irPara(this.enquadrar(pts, dir, alvo, this.topo ? 0.92 : 1.15), alvo, animar);   // 1.15: zoom maior, as pontas dos bracos podem encostar na borda
+        this.irPara(this.enquadrar(pts, dir, alvo, this.topo ? 0.92 : 1.08), alvo, animar);   // 1.08: zoom maior, as pontas dos bracos podem encostar na borda
     }
 
     public vistaPredio(pid: number, animar = true): void { this.vistaPredios([pid], animar); }

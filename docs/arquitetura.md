@@ -43,6 +43,10 @@ A medida monta um JSON com a versão, o período, a lista de zonas e um item por
 
 Medidas em centímetros e ângulo em décimos de grau, pra mandar só inteiros. A numeração `C` coloca duas fileiras lado a lado (fileira 1 começa em `i`, fileira 2 em `i + 100`). Galpões do tipo `Contexto` são prédios de referência, sem fornos. Tem um exemplo completo e fictício em [`examples/layout_ficticio.json`](../examples/layout_ficticio.json).
 
+### Distância do cadastro e distância do desenho
+
+O visual guarda duas posições por forno. A do **desenho** abre um vão de 16 m em cada entrada do galpão, pra passagem dos veículos aparecer no mapa. A do **cadastro** usa o vão que vem no layout (`vv`) e é ela que entra na conta dos vizinhos.
+
 ## Páginas
 
 ```mermaid

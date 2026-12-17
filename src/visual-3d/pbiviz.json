@@ -4,7 +4,7 @@
     "displayName": "Mapa Salas Fornos",
     "guid": "salasFornos3D81688EF61C7342E186B439DE6036593D",
     "visualClassName": "Visual",
-    "version": "3.8.0.0",
+    "version": "3.9.0.0",
     "description": "Mapa 3D da planta (galpões, fornos Tipo A e Tipo B) com raio X do galpão, mapa térmico do forno, vizinhança e detalhamento pras outras páginas.",
     "supportUrl": "https://example.com",
     "gitHubUrl": ""
@@ -22,5 +22,5 @@
   "capabilities": "capabilities.json",
   "dependencies": null,
   "stringResources": [],
-  "version": "3.8.0.0"
+  "version": "3.9.0.0"
 }

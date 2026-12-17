@@ -26,7 +26,9 @@ export interface Predio {
     fornoComp: number;     // comprimento do forno (ao longo do galpao)
     margem: number;        // folga nas pontas do galpao
     grupo?: number;        // fornos por bloco entre passagens (0 = sem passagem)
-    vao?: number;          // largura da passagem transversal entre blocos (m)
+    vao?: number;          // largura da passagem transversal entre blocos, como ela e desenhada (m)
+    vaoCadastro?: number;  // largura que ta na tabela: e a que vale pra medir vizinhanca
+    entradas?: number[];   // depois de quais blocos entra veiculo (1 = depois do primeiro)
     cota?: number;         // altura do chao do predio (contexto em cima de morro); 0 = plataforma
     comp: number;          // comprimento total do galpao
     numeracao: "U" | "Z" | "C";   // C = por centena: fileira 1 = ini.., fileira 2 = ini+100.. (as duas no mesmo sentido)
@@ -47,8 +49,24 @@ export interface Posicao {
     predio: Predio;
     linha: 0 | 1;          // 0 = fileira da esquerda do eixo, 1 = direita
     pos: number;           // indice ao longo da fileira (0 = inicio do galpao)
-    x: number;
+    x: number;             // onde o forno e desenhado
     y: number;
+    xc: number;            // posicao pelo cadastro, usada na conta de vizinhanca
+    yc: number;
+}
+
+// afasto um pouco os galpoes vizinhos, que sao desenhados mais largos que o real (metros, leste e norte)
+const AFASTA: Record<string, [number, number]> = {
+    "S03": [-3.87, -15.52], "S04": [3.87, 15.52], "S05 A": [-7.76, 1.94], "S05 B": [7.76, -1.94],
+    "S06 A": [-7.76, 1.94], "S06 B": [7.76, -1.94], "S07 A": [-7.76, 1.94], "S07 B": [7.76, -1.94]
+};
+const VAO_DESENHO = 16;    // passagem desenhada com pelo menos 16 m, pra caber veiculo
+
+// entradas de veiculo: perto de cada ponta (sobrando 5 fornos ou mais) e no meio
+function entradasDe(nLinha: number, grupo: number): number[] {
+    if (!grupo || nLinha < 2 * grupo) return [];
+    const ultima = Math.floor((nLinha - 5) / grupo);
+    return [...new Set([1, Math.round((1 + ultima) / 2), ultima])];
 }
 
 const num = (v: unknown, padrao: number): number => {
@@ -59,7 +77,7 @@ const num = (v: unknown, padrao: number): number => {
 function tipoDe(txt: string): { contexto: boolean; tipo: TipoForno } {
     const t = (txt || "").toLowerCase();
     if (t.indexOf("contexto") >= 0 || t === "ctx") return { contexto: true, tipo: "sod" };
-    if (/point|feeder|\bpf\b/.test(t)) return { contexto: false, tipo: "pf" };
+    if (/tipo b/.test(t)) return { contexto: false, tipo: "pf" };
     return { contexto: false, tipo: "sod" };
 }
 
@@ -76,7 +94,7 @@ export function completarPredio(p: Omit<Predio, "nLinha" | "ux" | "uy" | "nx" | 
     const nVaos = p.grupo && p.grupo > 0 ? Math.floor(Math.max(0, nLinha - 1) / p.grupo) : 0;
     const compCalc = p.contexto ? 0 : 2 * p.margem + Math.max(0, nLinha - 1) * p.passo + p.fornoComp + nVaos * (p.vao || 0);
     const comp = Math.max(p.comp || 0, compCalc, 1);
-    return { ...p, nLinha, comp, ux, uy, nx, ny } as Predio;
+    return { ...p, nLinha, comp, ux, uy, nx, ny, entradas: p.contexto ? [] : entradasDe(nLinha, p.grupo || 0) } as Predio;
 }
 
 // JSON compacto montado no DAX (inteiros em cm e angulo em decimos de grau, pra nao depender do separador decimal)
@@ -93,6 +111,9 @@ export function lerPlanta(txt: string): Planta | null {
         const ini = Math.round(num(b.i, 0));
         const fim = Math.round(num(b.f, 0));
         if (!tp.contexto && (fim < ini || ini <= 0)) return;
+        const [ax, ay] = AFASTA[pr ? `${sala} ${pr}` : sala] || [0, 0];
+        // a S01 e so referencia: cresce junto com as vizinhas
+        const extra = sala === "S01" ? 70 : 0;
         const baixo = tp.contexto && /baixo/i.test(String(b.t ?? ""));
         predios.push(completarPredio({
             id: predios.length,
@@ -103,8 +124,8 @@ export function lerPlanta(txt: string): Planta | null {
             baixo,
             tipo: tp.tipo,
             ini, fim,
-            x: num(b.x, 0) / 100,
-            y: num(b.y, 0) / 100,
+            x: num(b.x, 0) / 100 + ax,
+            y: num(b.y, 0) / 100 + ay,
             ang: num(b.a, 900) / 10,
             largura: Math.max(1, num(b.lg, 2540) / 100),
             passo: Math.max(0.5, num(b.ps, 752) / 100),
@@ -113,9 +134,10 @@ export function lerPlanta(txt: string): Planta | null {
             fornoComp: Math.max(0.5, num(b.fc, 648) / 100),
             margem: Math.max(0, num(b.mg, 1500) / 100),
             grupo: Math.max(0, Math.round(num(b.vg, 10))),
-            vao: Math.max(0, num(b.vv, 600) / 100),
+            vao: num(b.vv, 600) > 0 ? Math.max(VAO_DESENHO, num(b.vv, 600) / 100) : 0,
+            vaoCadastro: Math.max(0, num(b.vv, 600) / 100),
             cota: tp.contexto ? num(b.co, 0) / 100 : 0,
-            comp: Math.max(0, num(b.cp, 0) / 100),
+            comp: Math.max(0, num(b.cp, 0) / 100 + extra),
             numeracao: ((): "U" | "Z" | "C" => { const u = String(b.nu ?? "U").toUpperCase(); return u === "Z" ? "Z" : u === "C" ? "C" : "U"; })(),
             ordem: i
         }));
@@ -130,6 +152,11 @@ export function lerPlanta(txt: string): Planta | null {
 export function sForno(p: Predio, pos: number): number {
     const vaos = p.grupo && p.grupo > 0 ? Math.floor(pos / p.grupo) * (p.vao || 0) : 0;
     return p.margem + p.fornoComp / 2 + pos * p.passo + vaos;
+}
+
+// meio da passagem que vem depois do bloco k
+export function centroEntrada(p: Predio, k: number): number {
+    return (sForno(p, k * p.grupo - 1) + sForno(p, k * p.grupo)) / 2;
 }
 
 // posicao (fracionaria) a partir da distancia s ao longo do galpao (inverso do sForno, pra faixa da sala)
@@ -155,11 +182,14 @@ export function posicionar(p: Predio, forno: number): Posicao | null {
     else { linha = 1; pos = p.numeracao === "Z" ? k - p.nLinha : n - 1 - k; }
     if (pos < 0 || pos >= p.nLinha) return null;
     const s = sForno(p, pos);
+    const sc = sForno({ ...p, vao: p.vaoCadastro ?? p.vao }, pos);
     const off = (p.corredor / 2 + p.fornoLarg / 2) * (linha === 0 ? 1 : -1);
     return {
         predio: p, linha, pos,
         x: p.x + s * p.ux + off * p.nx,
-        y: p.y + s * p.uy + off * p.ny
+        y: p.y + s * p.uy + off * p.ny,
+        xc: p.x + sc * p.ux + off * p.nx,
+        yc: p.y + sc * p.uy + off * p.ny
     };
 }
 
@@ -205,7 +235,7 @@ export function plantaPorPosicao(
         });
         predios.push(p);
         for (const it of lista) {
-            posicoes.set(it.num, { predio: p, linha: it.x <= (minX + maxX) / 2 ? 0 : 1, pos: Math.round((it.y - minY) / (comp * 1.16)), x: it.x, y: it.y });
+            posicoes.set(it.num, { predio: p, linha: it.x <= (minX + maxX) / 2 ? 0 : 1, pos: Math.round((it.y - minY) / (comp * 1.16)), x: it.x, y: it.y, xc: it.x, yc: it.y });
         }
     });
     return { planta: { predios, periodo: "", zonas: [], fonte: "posicao" }, posicoes };

@@ -266,7 +266,7 @@ export class Visual implements IVisual {
             } else if (cX && cY) {
                 const x = numero(cX.values[k]), y = numero(cY.values[k]);
                 if (x === null || y === null) { foraLayout++; }
-                else reserva.push({ sala: f.sala, x, y, tipo: /point|feeder|\bpf\b/i.test(cTipo ? texto(cTipo.values[k]) : "") ? "pf" : "sod", num, k: fornos.length });
+                else reserva.push({ sala: f.sala, x, y, tipo: /tipo b/i.test(cTipo ? texto(cTipo.values[k]) : "") ? "pf" : "sod", num, k: fornos.length });
             }
             fornos.push(f);
             ids.push(this.host.createSelectionIdBuilder().withCategory(categoria, k).createSelectionId());

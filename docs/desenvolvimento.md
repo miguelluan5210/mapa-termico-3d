@@ -2,7 +2,7 @@
 
 [← Voltar ao README](../README.md)
 
-Os trechos aqui são curtos e adaptados. O código do visual e o arquivo do Power BI não são publicados.
+Os trechos aqui são curtos e adaptados. O código completo está em [`src/`](../src/README.md). O arquivo do Power BI não é publicado.
 
 ## 1. Mapa térmico em SVG com uma medida DAX
 
@@ -53,7 +53,9 @@ O visual classifica em estável, subindo ou caindo, com as faixas configuráveis
 
 - Feito com a estrutura padrão de custom visual do Power BI (`pbiviz`), com Three.js pra cena 3D.
 - Três níveis de câmera (planta, galpão e forno), com botão de voltar um nível.
-- O "raio X" deixa o galpão transparente de forma gradual quando a câmera entra nele.
+- O "raio X" deixa o galpão transparente de forma gradual quando a câmera entra nele, e os outros galpões também ficam transparentes.
+- As peças externas dos galpões (chaminés, filtros, silos, passagens e rampas) são juntadas numa malha por cor. Assim o mapa ganha detalhe sem multiplicar as chamadas de desenho.
+- Ao abrir um galpão, as peças dele só ficam invisíveis: nada muda de lugar quando a câmera troca de lado.
 - As zonas do forno selecionado são desenhadas em volta dele, com a temperatura em cada zona.
 - A análise "Concentração (vizinhança)" olha os fornos num raio configurável, pra achar grupos de problemas e não só fornos isolados.
 - O painel de formatação expõe limites, cores, vista inicial, terreno, floresta, minimapa e nitidez. Quem usa o relatório ajusta sem mexer no código.

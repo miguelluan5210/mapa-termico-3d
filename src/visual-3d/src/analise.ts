@@ -273,14 +273,14 @@ export function calcularVizinhanca(fornos: Forno[], c: ConfigAnalise): Agrupamen
         f.conc = 0;
         f.cluster = -1;
         if (!f.pos) return;
-        const k = chave(Math.floor(f.pos.x / raio), Math.floor(f.pos.y / raio), f.pos.predio.id);
+        const k = chave(Math.floor(f.pos.xc / raio), Math.floor(f.pos.yc / raio), f.pos.predio.id);
         if (!cel.has(k)) cel.set(k, []);
         cel.get(k).push(i);
     });
     const r2 = raio * raio;
     fornos.forEach((f, i) => {
         if (!f.pos) return;
-        const ix = Math.floor(f.pos.x / raio), iy = Math.floor(f.pos.y / raio);
+        const ix = Math.floor(f.pos.xc / raio), iy = Math.floor(f.pos.yc / raio);
         for (let dx = -1; dx <= 1; dx++) {
             for (let dy = -1; dy <= 1; dy++) {
                 const lista = cel.get(chave(ix + dx, iy + dy, f.pos.predio.id));
@@ -288,7 +288,7 @@ export function calcularVizinhanca(fornos: Forno[], c: ConfigAnalise): Agrupamen
                 for (const j of lista) {
                     if (j === i) continue;
                     const g = fornos[j];
-                    const d2 = (g.pos.x - f.pos.x) ** 2 + (g.pos.y - f.pos.y) ** 2;
+                    const d2 = (g.pos.xc - f.pos.xc) ** 2 + (g.pos.yc - f.pos.yc) ** 2;
                     if (d2 <= r2 + 1e-6) f.vizinhos.push(j);
                 }
             }

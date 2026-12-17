@@ -151,7 +151,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
     const AB = (x: number, y: number) => paraAB(q, x, y);
     const angA = Math.atan2(q.ua.y, q.ua.x), angB = Math.atan2(q.ub.y, q.ub.x);
     const porPredio = new Map<number, THREE.Object3D[]>();
-    const ALT_ALU = 8;    // plato da refinaria de alumina, em cima da montanha
+    const ALT_ALU = 8;    // plato da refinaria, em cima da montanha
     // mirante (morro grande dentro do V): corte em degraus logo atras da S04; o resto se espalha como morro com mata
     const mRa = 200, mRb = 250;   // (so pra compatibilidade de helpers antigos)
     // corte do mirante: linha reta logo atras da S04 (a = A_CUT), de B0C ate B1C; degraus de 14 m (face 4 + berma 10) x 8 m
@@ -171,14 +171,14 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
         { a0: -9e4, a1: -9e4 + 1, b0: -9e4, b1: -9e4 + 1, nivel: 0, plataforma: false, cor: "#c6c4bd" },        // [1] (vazio: no vertice nao tem nada)
         { a0: -150, a1: WB + 18, b0: LB + 10, b1: LB + 245, nivel: 0, plataforma: true, cor: "#c9c7c0" },    // portaria (compacta)
         { a0: -525, a1: -215, b0: 0.36 * LB, b1: LB - 15, nivel: -30, plataforma: false, cor: "#c4c2bb" },  // patio sul (embaixo, TP); a1 -215 deixa lugar pro corrego
-        { a0: -450, a1: -255, b0: LB + 150, b1: LB + 715, nivel: ALT_ALU, plataforma: false, cor: "#cfcac0" }, // alumina + Painel's 70/90 (em cima do morro)
+        { a0: -450, a1: -255, b0: LB + 150, b1: LB + 715, nivel: ALT_ALU, plataforma: false, cor: "#cfcac0" }, // refinaria + Painel's 70/90 (em cima do morro)
         { a0: -650, a1: -285, b0: -430, b1: 85, nivel: -30, plataforma: false, cor: "#c4c2bb" },              // TP: setor novo (galpoezinhos e containers)
         { a0: -650, a1: -470, b0: LB + 790, b1: LB + 970, nivel: -28, plataforma: false, cor: "#cdbfa6" },     // virador de vagao
         { a0: -305, a1: -200, b0: 0.22 * LB - 60, b1: 0.22 * LB + 60, nivel: -30, plataforma: false, cor: "#c4c2bb" }, // 2 tambores grandes (perto da TP)
         { a0: -252, a1: -196, b0: LB + 28, b1: LB + 125, nivel: 0, plataforma: false, cor: "#c9c7c0" }, // predio da diretoria (onde era o laguinho sul)
         { a0: 0.62 * LA, a1: 0.8 * LA, b0: -128, b1: -48, nivel: 0, plataforma: true, cor: "#b6b4ad" },          // [9] subestacao oeste (patio de manobra, chega a linha de transmissao)
         { a0: -9e4, a1: -9e4 + 1, b0: -9e4, b1: -9e4 + 1, nivel: 0, plataforma: false, cor: "#c3c1ba" },          // [10] (vazio: a ETAI foi pra cima do mirante)
-        { a0: WB + 30, a1: WB + 215, b0: WA + 30, b1: WA + 192, nivel: 0, plataforma: true, cor: "#b3aea3" },     // [11] deposito de sucata de aluminio (entre a S05 e o mirante)
+        { a0: WB + 30, a1: WB + 215, b0: WA + 30, b1: WA + 192, nivel: 0, plataforma: true, cor: "#b3aea3" },     // [11] deposito de sucata (entre a S05 e o mirante)
         { a0: -158, a1: -52, b0: LB + 252, b1: LB + 560, nivel: 0, plataforma: true, cor: "#c4c4be" },           // [12] depois da portaria: onibus, estacionamento, refeitorio, campo
     ];
     const sdfCaixa = (a: number, b: number, c: Caixa, raio = 14): number => {
@@ -245,7 +245,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
     const noCorte = (a: number, b: number): boolean => { const sx = a - A_CUT; return sx > -3 && sx < S_TOP + 1 && wCorte(b) > 0.2; };
     const R_TOPO_M = 1 - (DEG_M - 1) * PASSO_M - FACE_M;   // (compatibilidade)
 
-    // ---------------- montanha do lado da alumina/portaria (fora do V, entre a fabrica e a represa) ----------------
+    // ---------------- montanha do lado da refinaria/portaria (fora do V, entre a fabrica e a represa) ----------------
     const MT_A = -340, MT_B = LB + 270;
     const montanha = (a: number, b: number): number => {
         const g = (ca: number, cb: number, ra: number, rb: number, h: number) => {
@@ -370,8 +370,8 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
     }
     // rua que sobe o mirante pela ponta do lado da portaria (encosta natural) ate o topo
     vias.push({ pts: [[WB + 12, LB + 95, 0.12], [A_CUT + 40, LB + 100, 12], [A_CUT + 95, LB + 50, 30], [A_CUT + 120, LB - 30, H_M + 0.15]], larg: 6, tipo: "rua", corta: true });
-    // acesso a refinaria de alumina em cima da montanha (sobe em zigue-zague)
-    // pontes sobre o corte da ferrovia (foto): 1 = acesso a diretoria/laboratorio, 2 = rua da praca ate a alumina
+    // acesso a refinaria em cima da montanha (sobe em zigue-zague)
+    // pontes sobre o corte da ferrovia (foto): 1 = acesso a diretoria/laboratorio, 2 = rua da praca ate a refinaria
     const PONTES = [{ b: LB + 75, a0: -150, a1: -196, h0: -0.75 }, { b: LB + 200, a0: -146, a1: -205, h0: 0.12 }];
     for (const pt of PONTES) vias.push({ pts: [[pt.a0, pt.b, pt.h0], [pt.a1, pt.b, 0.12]], larg: 9, tipo: "rua", corta: false });
     vias.push({ pts: [[-205, LB + 200, 0.12], [-238, LB + 205, 3], [-262, LB + 200, ALT_ALU + 0.12]], larg: 9, tipo: "rua", corta: true });
@@ -379,7 +379,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
     vias.push({ pts: [[-232, LB + 22, 0.12], [-262, LB - 8, -12], [-300, LB - 45, -29.88], [-327, 0.8 * LB, -29.88], [-330, 0.45 * LB, -29.88], [-330, 90, -29.88]], larg: 10, tipo: "rua", corta: true });
     // rua nova de concreto: do fim da sala pasta/portaria desce ate a TP (patio sul)
     vias.push({ pts: [[-150, LB + 20, -1.6], [-160, LB - 25, -6], [-205, LB - 75, -22], [-222, 0.9 * LB, -29.88]], larg: 9, tipo: "rua", corta: true });
-    // ferrovia continua do vale ate o virador de vagao (bauxita chega de trem)
+    // ferrovia continua do vale ate o virador de vagao (materia-prima chega de trem)
     vias.push({ pts: [[-178, LB + 420, -10], [-172, LB + 600, -10], [-185, LB + 745, -18], [-235, LB + 840, -28.2], [-450, LB + 878, -28.4], [-560, LB + 882, -28.4], [-700, LB + 892, -28.4]], larg: 6, tipo: "trem", corta: true });
     // sala pasta: rua entre ela e a S03 (do lado de dentro da pasta), ligando nas ruas de cabeceira
     for (const p of planta.predios.filter(pp => pp.contexto && /pasta/i.test(pp.sala))) {
@@ -525,7 +525,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
         }
         for (const c of caixas) {
             if (c.plataforma) continue;
-            // talude proporcional ao desnivel (antes era sempre 30 m: o plato da alumina virava um paredao de ~60 m)
+            // talude proporcional ao desnivel (antes era sempre 30 m: o plato da refinaria virava um paredao de ~60 m)
             const s = sdfCaixa(a, b, c);
             const L = Math.min(110, Math.max(30, Math.abs(c.nivel - h) * 1.8));
             if (s < L) h = h + (c.nivel - h) * suave(L, 0, s);
@@ -600,7 +600,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
         if (d <= 2) { c.copy(cPlat).lerp(cPlat2, 0.5 + 0.5 * fbm(px / 70, py / 70, 3, 2)); c.lerp(cFuligem, 0.45 * suave(0.15, 0.6, fbm(px / 38, py / 38, 13, 2))); }   // concreto com manchas
         else {
             c.copy(cGrama).lerp(cGrama2, 0.5 + 0.5 * fbm(px / 90, py / 90, 5, 2));
-            const mt = suave(8, 40, montanha(a, b));   // montanha da alumina: encosta toda de mata
+            const mt = suave(8, 40, montanha(a, b));   // montanha da refinaria: encosta toda de mata
             const face = suave(0.3, 0.55, incl) * (1 - mt);
             if (face > 0) c.lerp(b > LB + 60 ? cGrama2.clone().multiplyScalar(0.85) : Math.min(a, b) < 0 && b > 0.3 * LB ? cConcreto : cTerra, face);   // lado da cidade: talude gramado
             // bermas: faixas de grama a cada 15 m de distancia da plataforma, nos taludes (sem degrau na malha)
@@ -904,7 +904,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
                 cilindro(S, 2.5, 4, "#e03b3b", 56, 0, p.id);
                 if (fr === 0.5) fumaca(S, 62);
             }
-            // silos de alumina na cabeceira
+            // silos de refinaria na cabeceira
             for (const dt of [-6.5, 6.5]) {
                 const P = ponto(-16, centroT + dt);
                 cilindro(P, 6.5, 26, "#4b9be8", 0, 6, p.id);
@@ -955,7 +955,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
         const w = caixas[1];
         void w;   // conteudo (patio de tarugos, balanca, sucata) desenhado na secao das fotos de satelite
 
-        // refinaria de alumina em cima da montanha (plato no nivel ALT_ALU): tanques, silos, calcinacao e chamines
+        // refinaria em cima da montanha (plato no nivel ALT_ALU): tanques, silos, calcinacao e chamines
         const al = caixas[4];
         const A0 = al.a0 + 25, B0 = al.b0 + 25;
         for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) cilindro(XY(A0 + 12 + j * 30, B0 + 10 + i * 30), 11, 15, i % 2 ? "#e9edf1" : "#d6dde4", ALT_ALU, 2);
@@ -1146,14 +1146,14 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
             ao(ruaG, 27, [-1, 1]);
             ao(ruaM, 30, [-1, 1]);
         }
-        // virador de vagao (onde antes tava o deposito vermelho): predio em cima da ferrovia + vagoes + correia que sobe ate a alumina
+        // virador de vagao (onde antes tava o deposito vermelho): predio em cima da ferrovia + vagoes + correia que sobe ate a refinaria
         if (op.terreno) {
             const vd = caixas[6], NV = vd.nivel;
             const vA = -560, vB = LB + 882;   // virador mais longe (antes LB + 782)
             bloco(vA, vB, 30, 56, 24, "#8a9bad", angB + 0.2, NV);                                 // predio do virador (ferrovia passa por dentro)
             bloco(vA + 18, vB - 10, 14, 16, 30, "#7b8a99", angB + 0.2, NV);                       // torre de carga da correia
             bloco(vA - 40, vB + 50, 26, 34, 9, "#e4e8ee", angB, NV);                              // oficina / controle
-            for (let k = 0; k < 6; k++) {                                                          // vagoes de bauxita esperando na linha (entre o vale e o virador)
+            for (let k = 0; k < 6; k++) {                                                          // vagoes de materia-prima esperando na linha (entre o vale e o virador)
                 const t = (k + 0.5) / 6;
                 const a = -262 + (-450 + 262) * t, b = LB + 845 + 33 * t;
                 bloco(a, b, 3.1, 13, 3.4, "#8b3a2b", Math.atan2(XY(-450, LB + 878).y - XY(-262, LB + 845).y, XY(-450, LB + 878).x - XY(-262, LB + 845).x), -28.0 + 0.4 - 0.4 * t, false);
@@ -1396,7 +1396,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
         for (const [da, db] of [[30, -40], [42, 30], [-10, 45], [20, 52]]) arvore(mAc + da, mBc + db, topoH, 3);
     }
 
-    // ---------------- ETAI, patio de materiais, subestacao oeste e patio de bauxita (fotos de satelite) ----------------
+    // ---------------- ETAI, patio de materiais, subestacao oeste e patio de materia-prima (fotos de satelite) ----------------
     if (op.terreno) {
         const r = rng(31);
         const meiaEsfera = new THREE.SphereGeometry(1, 18, 7, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -1429,7 +1429,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
             else bloco(c.a1 - 6, (c.b0 + c.b1) / 2, 0.9, c.b1 - c.b0 - 12, 0.8, "#9aa3ad", angB, 13.6, false);
             bloco(longA ? c.a1 - 9 : c.a0 + 9, longA ? c.b0 + 7 : c.b1 - 9, 10, 8, 4.5, "#eef1f4", angA, 0);   // casa de comando
         }
-        // deposito de sucata de aluminio (entre a S05 e o mirante): fileiras de pilhas prateadas e fardos prensados
+        // deposito de sucata (entre a S05 e o mirante): fileiras de pilhas prateadas e fardos prensados
         {
             const m = caixas[11];
             const prata = ["#c3c8ce", "#b3b8bf", "#a9aeb5", "#cfd3d8", "#9ea3aa"];
@@ -1511,7 +1511,7 @@ export function montarCenario(planta: Planta, op: { terreno: boolean; floresta: 
             }
             bloco(s2.a1 - 16, s2.b1 - 8, 16, 10, 5, "#eef1f4", angA, 0);
         }
-        // patio de bauxita do lado do virador: 2 pilhas compridas e o portico (empilhadeira/recuperadora)
+        // patio de materia-prima do lado do virador: 2 pilhas compridas e o portico (empilhadeira/recuperadora)
         {
             const v = caixas[6];
             for (const [b, h] of [[LB + 812, 8], [LB + 838, 7]] as [number, number][]) monte((v.a0 + v.a1) / 2 - 6, b, v.a1 - v.a0 - 24, 20, h, b < LB + 820 ? "#b4552f" : "#c0643a", angA, v.nivel);
