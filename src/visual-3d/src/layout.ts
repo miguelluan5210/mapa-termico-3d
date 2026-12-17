@@ -175,7 +175,7 @@ export function posicionar(p: Predio, forno: number): Posicao | null {
     const n = p.fim - p.ini + 1;
     let linha: 0 | 1, pos: number;
     if (p.numeracao === "C") {
-        // por centena: 1101..1117 na fileira 1 e 1201..1217 na fileira 2, lado a lado (1101 do lado do 1201)
+        // por centena: 1101..1136 na fileira 1 e 1201..1236 na fileira 2, lado a lado (1101 do lado do 1201)
         if (forno < p.ini + 100) { linha = 0; pos = forno - p.ini; }
         else { linha = 1; pos = forno - (p.ini + 100); }
     } else if (k < p.nLinha) { linha = 0; pos = k; }
